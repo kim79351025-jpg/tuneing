@@ -1,12 +1,33 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>튠잉 연습실</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-<style>:root{color-scheme:light dark;--bg:light-dark(#fff,#121417);--ink:light-dark(#15171b,#eceef1);--band:light-dark(#2340c9,#1b2f8f);--line:light-dark(#d9dde3,#2c3138)}
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>:root{color-scheme:light dark;--bg:light-dark(#fff,#121417);--ink:light-dark(#15171b,#eceef1);--mute:light-dark(#5d6470,#9aa2ad);--band:light-dark(#2340c9,#1b2f8f);--line:light-dark(#d9dde3,#2c3138);--panel:light-dark(#f3f5f8,#1b1f24)}
+*{box-sizing:border-box}
 body{margin:0;font:17px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--band);color:#fff;padding:48px max(5vw,16px)}h1{margin:0;font-size:clamp(30px,5vw,44px)}header p{margin:8px 0 0;color:#dfe5ff;max-width:60ch}
-main{padding:32px max(5vw,16px);display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;max-width:900px}
-a.c{display:block;border:1px solid var(--line);border-radius:14px;padding:24px;color:inherit;text-decoration:none}a.c b{font-size:24px;display:block}a.c:hover{border-color:var(--ink)}
-p.n{padding:0 max(5vw,16px);font-size:14px;opacity:.7;max-width:70ch}</style></head>
-<body><header><h1>튠잉 연습실</h1><p>크로매틱 연습을 오디오 인터페이스로 실시간 녹음하고, 음마다 박자 편차와 손가락별 약점을 확인하세요.</p></header>
-<main><a class="c" href="guitar.html"><b>기타</b>6줄 크로매틱 1-2-3-4</a><a class="c" href="bass.html"><b>베이스</b>4줄 크로매틱 1-2-3-4</a></main>
-<p class="n">녹음은 브라우저 안에서만 분석되고 어디에도 저장·전송되지 않아요. 크롬에서 "입력 장치 연결"을 누르고 마이크 권한을 허용해 주세요.</p></body></html>
+header{background:var(--band);color:#fff;padding:48px max(5vw,16px)}h1{margin:0;font-size:clamp(30px,5vw,44px)}header p{margin:8px 0 0;color:#dfe5ff;max-width:62ch}
+main{padding:12px max(5vw,16px) 32px;max-width:1000px}
+section{margin-top:28px}
+h2{font-size:22px;margin:0 0 4px}
+section>p{margin:0 0 14px;color:var(--mute);max-width:66ch;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+a.c{display:block;border:1px solid var(--line);border-radius:14px;padding:22px;color:inherit;text-decoration:none;min-height:44px}
+a.c b{font-size:22px;display:block}a.c span{color:var(--mute);font-size:15px}
+a.c:hover,a.c:focus-visible{border-color:var(--ink);outline:none}
+a.big{background:var(--panel)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:13px}
+.flow i{font-style:normal;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--bg)}
+p.n{font-size:14px;color:var(--mute);max-width:70ch;margin-top:32px}</style></head>
+<body><header><h1>튠잉 연습실</h1><p>기본기는 메트로놈 크로매틱으로, 좋아하는 곡은 솔로 구간을 따서 연습하고 박자·음정·뮤트·피킹 세기를 피드백받으세요.</p></header>
+<main>
+<section aria-labelledby="h1b">
+ <h2 id="h1b">기본기 연습 · 메트로놈 크로매틱</h2>
+ <p>정해진 크로매틱(1-2-3-4) 패턴을 메트로놈에 맞춰 치면, 손가락별·줄 넘김별 약점을 알려 줘요. 모범 운지법 그림과 목소리 카운트가 있어요.</p>
+ <div class="grid"><a class="c" href="guitar.html"><b>기타</b><span>6줄 크로매틱 · 스파이더</span></a><a class="c" href="bass.html"><b>베이스</b><span>4줄 크로매틱 · 투핑거</span></a></div>
+</section>
+<section aria-labelledby="h2b">
+ <h2 id="h2b">곡 연습 · 유튜브 링크로 솔로 따기</h2>
+ <p>유튜브 링크(또는 음원 파일)를 넣고 솔로 구간만 고르면 타브를 만들어 주고, 그 구간을 느린 속도부터 따라 친 연주를 피드백해요.</p>
+ <div class="grid"><a class="c big" href="song.html"><b>곡 연습 시작</b><span>기타 · 베이스</span><div class="flow"><i>① 링크 넣기</i><i>② 솔로 구간 고르기</i><i>③ 타브 만들기</i><i>④ 따라 치고 피드백</i></div></a></div>
+</section>
+<p class="n">곡 소리와 연주 녹음은 이 브라우저 안에서만 처리되고 어디에도 저장·전송되지 않아요. 녹음은 크롬에서 "입력 장치 연결"을 누르고 마이크 권한을 허용해 주세요.</p>
+</main></body></html>
