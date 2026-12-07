@@ -97,7 +97,7 @@ summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:
 </div>
 <div class="bar">
   <button id="connect">입력 장치 연결</button>
-  <label class="f">입력 장치<select id="dev" disabled><option>먼저 연결해 주세요</option></select></label>
+  <label class="f">입력 장치<select id="dev" disabled><option value="">먼저 연결해 주세요</option></select></label>
   <div><div class="note">입력 레벨</div><div class="meter"><b id="lvl"></b></div></div>
 </div>
 
@@ -275,18 +275,27 @@ $('copy').onclick=async()=>{const r=last;if(!r)return;const c=cfg(),t=[`[튠잉 
  try{await navigator.clipboard.writeText(t.join('\n'));$('copied').textContent='복사했어요.';}catch(e){$('copied').textContent='이 화면에서는 복사가 막혀 있어요.';}};
 
 // ---------- 입력 장치 · 녹음 ----------
-function micWarn(){const w=$('warn');w.style.display='block';w.textContent='이 화면에서는 마이크·오디오 인터페이스를 쓸 수 없어요. DAW나 휴대폰으로 메트로놈에 맞춰 녹음한 파일을 "녹음 파일 올리기"로 올리거나, 이 페이지 파일을 크롬으로 열어 주세요.';}
-async function openMic(){const id=$('dev').value;const c={echoCancellation:false,noiseSuppression:false,autoGainControl:false};if(id&&id.length>5)c.deviceId={exact:id};
- if(stream)stream.getTracks().forEach(t=>t.stop());stream=await navigator.mediaDevices.getUserMedia({audio:c});return stream;}
+function micWarn(e){const w=$('warn');w.style.display='block';const n=e&&e.name;
+ w.textContent=!window.isSecureContext||!navigator.mediaDevices?'이 주소에서는 브라우저가 입력 장치를 막아요. https 웹사이트 주소나, 컴퓨터에 저장한 파일을 크롬으로 열어 주세요. 지금은 녹음 파일 올리기를 쓸 수 있어요.'
+ :n==='NotAllowedError'||n==='SecurityError'?'입력 장치 권한이 거부됐어요. 주소창 왼쪽 자물쇠(또는 사이트 정보) 아이콘 → 마이크 → 허용으로 바꾼 뒤 새로고침해 주세요. claude.ai 링크 페이지에서는 마이크가 항상 막혀 있어요. 윈도우라면 설정 → 개인 정보 → 마이크에서 데스크톱 앱 접근도 켜져 있어야 해요.'
+ :n==='NotFoundError'||n==='OverconstrainedError'?'입력 장치를 찾지 못했어요. 오디오 인터페이스가 USB로 연결돼 있고 전원이 켜져 있는지 확인한 뒤 다시 "입력 장치 연결"을 눌러 주세요.'
+ :n==='NotReadableError'||n==='AbortError'?'다른 프로그램(큐베이스, 디스코드, 줌 등)이 오디오 인터페이스를 쓰고 있어서 열 수 없어요. 그 프로그램을 끄고 다시 눌러 주세요. 큐베이스는 ASIO로 장치를 독점할 수 있어요.'
+ :'입력 장치를 열지 못했어요('+(n||'알 수 없는 오류')+'). 크롬을 새로고침하고 다시 시도해 주세요.';
+ status('입력 장치를 연결하지 못했어요. 아래 안내를 확인해 주세요.');}
+async function openMic(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw Object.assign(new Error('insecure'),{name:'InsecureContext'});
+ const id=$('dev').disabled?'':$('dev').value;const c={echoCancellation:false,noiseSuppression:false,autoGainControl:false};if(id)c.deviceId={exact:id};
+ if(stream)stream.getTracks().forEach(t=>t.stop());
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:c});}catch(e){if(id&&(e.name==='OverconstrainedError'||e.name==='NotFoundError')){delete c.deviceId;stream=await navigator.mediaDevices.getUserMedia({audio:c});}else throw e;}
+ $('warn').style.display='none';return stream;}
 function meter(src){const c=getCtx(),an=c.createAnalyser();an.fftSize=1024;src.connect(an);const b=new Float32Array(1024);cancelAnimationFrame(meterRaf);
  const tick=()=>{an.getFloatTimeDomainData(b);let m=0;for(const v of b)m=Math.max(m,Math.abs(v));$('lvl').style.width=Math.min(100,m*110)+'%';$('lvl').style.background=m>0.95?'var(--bad)':m>0.05?'var(--ok)':'var(--late)';meterRaf=requestAnimationFrame(tick);};tick();}
 $('connect').onclick=async()=>{try{const s=await openMic();const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');
  const cur=s.getAudioTracks()[0].getSettings().deviceId;$('dev').innerHTML=ds.map(d=>`<option value="${d.deviceId}" ${d.deviceId===cur?'selected':''}>${(d.label||'입력 장치').replace(/[<>&"]/g,'')}</option>`).join('');$('dev').disabled=false;
- meter(getCtx().createMediaStreamSource(s));status('입력 장치를 연결했어요. 악기를 쳐서 레벨이 초록색으로 움직이는지 확인하세요.');}catch(e){micWarn();}};
-$('dev').onchange=async()=>{try{const s=await openMic();meter(getCtx().createMediaStreamSource(s));}catch(e){micWarn();}};
+ meter(getCtx().createMediaStreamSource(s));status('입력 장치를 연결했어요. 악기를 쳐서 레벨이 초록색으로 움직이는지 확인하세요.');}catch(e){micWarn(e);}};
+$('dev').onchange=async()=>{try{const s=await openMic();meter(getCtx().createMediaStreamSource(s));}catch(e){micWarn(e);}};
 function liveMark(k,dev){const el=$('n'+k);if(el)el.setAttribute('fill',colOf({st:'ok',dev}));const v=Math.max(-60,Math.min(60,dev));$('needle').style.left=(50+v/60*50)+'%';$('liveTxt').textContent=Math.abs(dev)<=8?'딱 맞아요':`${Math.round(Math.abs(dev))}ms ${dev>0?'늦음':'빠름'}`;}
 $('rec').onclick=async()=>{if(recording){recording.finish();return;}stopAll();let s0;
- try{s0=await openMic();}catch(e){micWarn();return;}
+ try{s0=await openMic();}catch(e){micWarn(e);return;}
  last=null;draw();const c=getCtx(),src=c.createMediaStreamSource(s0),proc=c.createScriptProcessor(2048,1,1),chunks=[];meter(src);let recStart=null,len=0;
  const N=notes(),q=spb();const hop=Math.round(c.sampleRate*0.005);let Lh=[],tail=new Float32Array(0),floor=null,liveLat=[],mark=new Set(),lastOn=-1;
  const g=guide(),s=schedule(g.mel,g.clk,1,0.32);
