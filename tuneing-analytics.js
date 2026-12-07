@@ -2,7 +2,7 @@
  * 아래 두 줄만 채우면 모든 페이지에 적용돼요. 비워 두면 기록하지 않아요.
  */
 var TUNEING_GA_ID = '';      // 구글 애널리틱스 측정 ID. 예: 'G-AB12CD34EF'
-var TUNEING_SHEET_URL = '';  // 구글 시트 Apps Script 웹 앱 주소. 예: 'https://script.google.com/macros/s/..../exec'
+var TUNEING_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzBRz1LNPRO9WH2DobzY4Ybt85FHrG6AP6goZqHVKZazq0b4c2Um2m3Lx2gE0X04-h_/exec';  // 구글 시트 Apps Script 웹 앱 주소
 
 (function () {
   var GA = (TUNEING_GA_ID || '').trim(), SHEET = (TUNEING_SHEET_URL || '').trim();
