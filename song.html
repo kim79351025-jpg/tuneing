@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>튠잉 곡 연습</title>
+<script src="tuneing-analytics.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -51,14 +52,6 @@ button:disabled{opacity:.45;cursor:default}
 .scale{position:relative;height:16px;font-size:11px;color:var(--mute)}
 .scale span{position:absolute;transform:translateX(-50%)}
 #lvlTxt{font-weight:700}
-.fb{margin-top:20px}
-.fb .figs{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
-@media(max-width:760px){.fb .figs{grid-template-columns:minmax(0,1fr)}}
-.fb svg{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:12px}
-.fb ul{margin:10px 0 0;padding-left:20px}
-.fb li{margin:4px 0}
-.pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:14px}
-.pick span{border:1px solid var(--line);border-radius:8px;padding:4px 8px;text-align:center;font-variant-numeric:tabular-nums}
 .status{margin:12px 0 0;color:var(--mute);min-height:1.5em}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:8px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -86,6 +79,12 @@ details{margin-top:28px;border-top:1px solid var(--line);padding-top:8px}
 summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}
 .warn{background:var(--sel);padding:10px 12px;border-radius:10px;font-size:14px;margin-top:10px;display:none}
 #out{display:none}
+.take{margin-top:18px;border:1px solid var(--line);border-radius:14px;padding:4px 16px 16px}
+.take h2{margin:14px 0 10px}
+.tk{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.tk audio{width:100%;margin-top:4px}
+a.dl{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;color:var(--ok);font-weight:500}
+
 .crumb{margin:0 0 6px}.crumb a{color:#dfe5ff;font-size:14px}
 
 .crumb{margin:0 0 6px}.crumb a{color:#dfe5ff;font-size:14px}
@@ -140,12 +139,17 @@ input[type=text]{width:110px}
 <section class="step">
  <h2><span class="no">3</span>타브 만들기</h2>
  <div class="bar">
+  <label class="f">악기 소리 분리<select id="sepMode"><option value="auto">BS-RoFormer로 분리 후 따기 (권장)</option><option value="off">분리 없이 바로 따기</option></select></label>
+  <p class="note" id="sepSt" style="margin:0 0 12px;align-self:center">분리 도우미 확인 중...</p>
+ </div>
+ <div class="bar">
   <button id="mk" class="pri">이 구간 타브 만들기</button>
   <label class="f">원곡 템포(BPM)<input id="tbpm" type="number" min="40" max="240" step="1" placeholder="자동"></label>
   <button id="tap">탭 템포 (박자에 맞춰 4번 이상)</button>
   <button id="hear">▶ 타브 소리로 듣기</button>
  </div>
  <p class="note" id="tabMsg">유튜브는 버튼을 누르면 공유 창이 떠요. "이 탭"을 고르고 "탭 오디오도 공유"를 켜면, 구간을 한 번 재생하며 소리를 받아 타브로 바꿔요(크롬 PC).</p>
+ <div id="stemBox" style="display:none;margin:0 0 12px;max-width:720px"><div class="note" id="stemLab">분리된 소리</div><audio id="stemAu" controls style="width:100%"></audio></div>
  <div class="sheet">
   <svg id="tab" role="img" aria-label="생성된 타브 악보"></svg>
   <div class="edit" id="edit"><span id="selTxt">타브가 만들어지면 음을 눌러 고칠 수 있어요</span><button data-e="up">반음 ↑</button><button data-e="down">반음 ↓</button><button data-e="str">다른 줄로</button><button data-e="bend">벤딩 바꾸기</button><button data-e="del">삭제</button></div>
@@ -159,6 +163,7 @@ input[type=text]{width:110px}
   <label class="f">연습 속도<select id="speed"><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option><option value="75" selected>75%</option><option value="80">80%</option><option value="90">90%</option><option value="100">100%</option></select></label>
   <label class="f">연습할 때 들을 소리<select id="guide"><option value="click">메트로놈</option><option value="melody">타브 멜로디</option><option value="both" selected>메트로놈 + 타브 멜로디</option><option value="orig">원곡 반주</option></select></label>
   <label class="f">카운트 목소리<select id="voice"><option value="female">여자 목소리</option><option value="male">남자 목소리</option><option value="off">끄기(클릭만)</option></select></label>
+  <label class="f" title="카운트 목소리가 클릭보다 늦게 들리면 왼쪽(−), 빠르면 오른쪽(+)으로 옮기세요">목소리 타이밍 <span id="voTxt">0ms</span><input id="voff" type="range" min="-300" max="300" step="10" value="0" style="width:130px;min-height:44px"></label>
   <label class="f">메트로놈 볼륨 <span id="cvTxt">100%</span><input id="cv" type="range" min="0" max="200" step="10" value="100" style="width:150px;min-height:44px"></label>
  </div>
  <div class="bar">
@@ -177,6 +182,12 @@ input[type=text]{width:110px}
  <div class="legend" style="margin-top:26px"><span><i style="background:var(--ok)"></i>±20ms 이내</span><span><i style="background:var(--late)"></i>20~45ms 어긋남 · 벤딩 부족/과함</span><span><i style="background:var(--bad)"></i>45ms 넘음·다른 음</span><span><i style="background:var(--hold)"></i>판정 보류</span><span><i style="border:2px dashed var(--bad)"></i>놓친 음</span></div>
  <p class="status" id="status">타브를 만든 뒤 연습 속도를 고르고 녹음하세요. 첫 음 앞 한 마디는 카운트(목소리 + 클릭)예요.</p>
  <div class="warn" id="warn"></div>
+<section class="take" id="take" style="display:none" aria-labelledby="takeH">
+  <h2 id="takeH">내 연주 다시 듣기 <span class="note" id="takeLab"></span></h2>
+  <div class="tk"><div><div class="note">녹음 그대로 (소리 크기만 맞춤)</div><audio id="myRec" controls preload="auto"></audio></div>
+  <div id="myRecCw"><div class="note">메트로놈 클릭을 얹어서 · 박에 맞았는지 귀로 확인</div><audio id="myRecC" controls preload="auto"></audio></div></div>
+  <a id="dl" class="dl" download="tuneing-take.wav">녹음 wav로 저장</a>
+</section>
 
  <section id="out">
   <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:24px"><span style="font-size:clamp(44px,7vw,64px);font-weight:700;line-height:1" id="cScore">-</span><span class="note">종합 점수 · 박자 40 · 음정 25 · 뮤트 15 · 피킹 세기 20</span></div>
@@ -197,10 +208,22 @@ input[type=text]{width:110px}
  </section>
 </section>
 
+<details id="sepHelp">
+<summary>BS-RoFormer 분리 도우미 켜는 방법 (맥북)</summary>
+<p class="note">솔로 구간에서 기타(또는 베이스) 소리만 뽑아낸 뒤 타브를 따면 훨씬 정확해요. 분리는 모델이 커서 웹사이트가 아니라 내 맥북에서 돌아가는 작은 프로그램이 해요. 소리는 맥북 밖으로 나가지 않아요.</p>
+<ol>
+<li><a href="tuneing_sep.py" download>tuneing_sep.py</a>를 받아 '다운로드' 폴더에 둬요.</li>
+<li>터미널을 열어요 (⌘ + 스페이스 → "터미널"). 처음 한 번만 아래를 붙여 넣고 엔터:<br><code>python3 -m pip install bs-roformer-infer</code><br><span class="note">개발자 도구 설치 창이 뜨면 설치를 눌러요. 오류가 나면 python.org에서 Python 3.12를 설치한 뒤 다시 해 주세요.</span></li>
+<li>분리 도우미 실행:<br><code>python3 ~/Downloads/tuneing_sep.py</code><br><span class="note">첫 실행은 모델(약 700MB)을 받느라 몇 분 걸려요. 터미널에 "준비 완료"가 뜨면 이 페이지 3단계에 "분리 도우미 연결됨"이 표시돼요.</span></li>
+<li>터미널 창은 켜 둔 채로 "이 구간 타브 만들기"를 누르세요. 크롬이 "로컬 네트워크 기기 접근"을 물으면 허용해 주세요. 30초 구간 기준 맥북 CPU로 보통 1~3분 걸려요.</li>
+<li>다 쓰면 터미널에서 Ctrl + C로 꺼요.</li>
+</ol>
+<p class="note">쓰는 모델은 BS-RoFormer-SW(6스템)이고 가중치 라이선스가 비상업용(CC BY-NC-SA 4.0)이에요. 인터뷰·개인 연습용 MVP에는 괜찮지만, 유료 서비스로 낼 땐 상업 이용 가능한 모델로 바꿔야 해요.</p>
+</details>
 <details>
 <summary>정확하게 쓰려면 · 개인 연습용 안내</summary>
 <ul>
-<li>자동 타브는 초안이에요. 반주·보컬이 크게 섞인 구간, 화음, 아주 빠른 속주는 틀릴 수 있으니 "타브 소리로 듣기"로 원곡과 비교하고 음을 눌러 고쳐 주세요. 기타만 분리한 음원 파일을 올리면 훨씬 정확해요.</li>
+<li>자동 타브는 초안이에요. 분리 도우미를 켜면 정확도가 크게 올라가지만, 화음·아주 빠른 속주·두 기타가 겹치는 구간은 틀릴 수 있어요. "타브 소리로 듣기"로 원곡과 비교하고 음을 눌러 고쳐 주세요.</li>
 <li>유튜브 소리 받기는 크롬 PC에서 이 페이지가 https 주소일 때만 돼요. 일부 영상은 다른 사이트 재생이 막혀 있어요.</li>
 <li>녹음할 땐 악기를 오디오 인터페이스에 직접 꽂고, 반주·카운트는 이어폰으로만 들어 주세요. "원곡 반주"는 영상 재생 지연 때문에 시작 위치를 조금 넓게 찾아요.</li>
 <li>곡 소리, 만들어진 타브, 연주 녹음은 이 브라우저 안에서만 처리되고 어디에도 저장·전송·공유되지 않아요. 본인이 들을 권리가 있는 곡의 개인 연습에만 써 주세요.</li>
@@ -225,18 +248,38 @@ function ks(sr,midi,dur,amp=0.5,seed=1){const f=440*2**((midi-69)/12),N=Math.max
  const damp=midi<45?0.998:0.996;let p=0;for(let i=0;i<len;i++){const a=buf[p],b=buf[(p+1)%N];out[i]=a*amp;buf[p]=damp*0.5*(a+b);p=(p+1)%N;}
  const fo=Math.min(len,Math.floor(sr*0.01));for(let i=0;i<fo;i++)out[len-1-i]*=i/fo;return out;}
 function getCtx(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx;}
+function LOG(a,v,x){try{if(window.tuneingLog)window.tuneingLog(a,v,x);}catch(e){}}
 // ---------- 카운트 목소리 ----------
 let voices=[],vTm=[];const SS='speechSynthesis' in window;const loadV=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};if(SS){loadV();speechSynthesis.onvoiceschanged=loadV;}
 const isMale=n=>/(injoon|hyunsu|gookmin|bongjin|jian|\bmale|남성|david|mark|daniel|alex|fred|guy|george|ryan|thomas|aaron|arthur|google uk english male)/i.test(n),isFem=n=>!isMale(n)&&/(yuna|heami|sunhi|seoyeon|jimin|yujin|female|여성|google 한국|zira|samantha|karen|victoria|susan|aria|jenny|hazel|libby|sonia|google us english|google uk english female)/i.test(n);
-function pickVoice(g){if(!voices.length)loadV();const ko=voices.filter(v=>/^ko/i.test(v.lang)),en=voices.filter(v=>/^en/i.test(v.lang)),ok=g==='male'?isMale:isFem;
+function pickVoice(g){if(!voices.length)loadV();const loc=(a,b)=>(b.localService?1:0)-(a.localService?1:0),ko=voices.filter(v=>/^ko/i.test(v.lang)).sort(loc),en=voices.filter(v=>/^en/i.test(v.lang)).sort(loc),ok=g==='male'?isMale:isFem;
  let v=ko.find(v=>ok(v.name));if(v)return{v,ko:true,pitch:1};v=en.find(v=>ok(v.name));if(v)return{v,ko:false,pitch:1};
  v=ko[0]||en[0]||voices[0];return v?{v,ko:/^ko/i.test(v.lang),pitch:g==='male'?0.6:1.3}:null;}
-let warmed=false;function warmVoice(){if(warmed||!SS)return;warmed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}catch(e){}}
+// 목소리 지연 보정: 말하라고 한 순간부터 실제 소리가 시작(onstart)될 때까지를 재서 그만큼 먼저 말하게 함
+let vLat=null;
+const voff=()=>{const e=$('voff');return e?+e.value||0:0;};
+function sayNow(pv,word,vol,rate){try{const u=new SpeechSynthesisUtterance(word);u.voice=pv.v;u.lang=pv.v.lang;u.pitch=pv.pitch;u.rate=rate||1.3;u.volume=vol;const t=performance.now();
+ u.onstart=()=>{const d=performance.now()-t;if(d>2&&d<1500)vLat=vLat==null?d:vLat*0.5+d*0.5;};speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+function calibrate(){if(!SS||$('voice').value==='off')return;const pv=pickVoice($('voice').value);if(pv)sayNow(pv,pv.ko?'원':'one',0.01,1.5);}
+let warmed=false;function warmVoice(){if(warmed||!SS)return;warmed=true;calibrate();}
 document.addEventListener('pointerdown',warmVoice,{once:true});
+const voiceLead=()=>$('voice').value==='off'||!SS?0.25:0.3+Math.min(1,(vLat??300)/1000);
+function ctxToPerf(t){const c=getCtx();try{const ts=c.getOutputTimestamp();if(ts&&ts.performanceTime>0)return ts.performanceTime+(t-ts.contextTime)*1000;}catch(e){}return performance.now()+(t-c.currentTime+(c.outputLatency||c.baseLatency||0))*1000;}
 function countVoice(t0,q,count,bpm){const g=$('voice').value;if(g==='off'||!SS)return false;const pv=pickVoice(g);if(!pv)return false;
- const W=pv.ko?['원','투','쓰리','포']:['one','two','three','four'],c=getCtx();try{speechSynthesis.cancel();}catch(e){}
- for(let k=0;k<count*4;k++){const at=(t0+k*q-c.currentTime-0.06)*1000;vTm.push(setTimeout(()=>{try{const u=new SpeechSynthesisUtterance(W[k%4]);u.voice=pv.v;u.lang=pv.v.lang;u.pitch=pv.pitch;u.rate=Math.min(2.2,Math.max(1.15,bpm/75));u.volume=1;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}},Math.max(0,at)));}
+ const W=pv.ko?['원','투','쓰리','포']:['one','two','three','four'],rate=Math.min(2.2,Math.max(1.15,bpm/75));try{speechSynthesis.cancel();}catch(e){}
+ for(let k=0;k<count*4;k++){const target=ctxToPerf(t0+k*q);vTm.push(setTimeout(()=>sayNow(pv,W[k%4],1,rate),Math.max(0,target-(vLat??150)+voff()-performance.now())));}
  return true;}
+(()=>{const e=$('voff');if(!e)return;try{const v=localStorage.getItem('tuneing_voff');if(v!=null)e.value=v;}catch(err){}const up=()=>{$('voTxt').textContent=(+e.value>0?'+':'')+e.value+'ms';try{localStorage.setItem('tuneing_voff',e.value);}catch(err){}};up();e.addEventListener('input',up);
+ $('voice').addEventListener('change',()=>{vLat=null;calibrate();});})();
+// ---------- 내 연주 다시 듣기 ----------
+function wavUrl(x,sr){const b=new ArrayBuffer(44+x.length*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};w(0,'RIFF');v.setUint32(4,36+x.length*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,x.length*2,true);
+ for(let i=0;i<x.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));}
+let takeUrls=[];
+function showTake(x,sr,beats,label){takeUrls.forEach(u=>URL.revokeObjectURL(u));takeUrls=[];let pk=0;for(let i=0;i<x.length;i++)pk=Math.max(pk,Math.abs(x[i]));const g=pk>0?Math.min(8,0.9/pk):1,y=new Float32Array(x.length);for(let i=0;i<x.length;i++)y[i]=x[i]*g;
+ const u1=wavUrl(y,sr);takeUrls.push(u1);$('myRec').src=u1;$('dl').href=u1;$('dl').download=`tuneing-${label||'take'}.wav`;
+ if(beats&&beats.length){const z=Float32Array.from(y),L=Math.floor(sr*0.04);beats.forEach(([t,acc])=>{const a=Math.floor(t*sr);if(a<0)return;for(let i=0;i<L&&a+i<z.length;i++)z[a+i]+=(Math.sin(2*Math.PI*(acc?1600:1100)*i/sr)>0?1:-1)*0.3*Math.exp(-i/(sr*0.01));});
+  const u2=wavUrl(z,sr);takeUrls.push(u2);$('myRecC').src=u2;$('myRecCw').style.display='';}else $('myRecCw').style.display='none';
+ $('take').style.display='block';$('takeLab').textContent=label?`(${label})`:'';}
 function stopVoice(){vTm.forEach(clearTimeout);vTm=[];if(SS)try{speechSynthesis.cancel()}catch(e){}}
 
 function onsets(x,sr){const hop=Math.round(sr*0.0025),fr=Math.round(sr*0.015),L=[];
@@ -264,7 +307,7 @@ function ringCheck(x,sr,N,res,gap){N.forEach((n,i)=>{if(!n.cross||!i||n.leg)retu
  const nx=N[i+1]&&res[N[i+1].k]&&res[N[i+1].k].on!=null?res[N[i+1].k].on:r.on+gap,len=Math.min(0.15,nx-r.on-0.04);if(len<0.06)return;
  const a=Math.floor((r.on+0.03)*sr),b=Math.floor((r.on+0.03+len)*sr),fp=hz(N[i-1].midi+(N[i-1].bend||0)),fc=hz(n.midi);let pp=0,pc=0;for(const h of [3,4,5]){pp+=gz(x,a,b,fp*h,sr);pc+=gz(x,a,b,fc*h,sr);}
  r.ringR=pp/(pc+1e-12);r.ring=r.ringR>0.25;});}
-function micWarn(e){const w=$('warn');w.style.display='block';const n=e&&e.name;
+function micWarn(e){LOG('마이크 오류',e&&e.name||'');const w=$('warn');w.style.display='block';const n=e&&e.name;
  w.textContent=!window.isSecureContext||!navigator.mediaDevices?'이 주소에서는 브라우저가 입력 장치를 막아요. https 웹사이트 주소나, 컴퓨터에 저장한 파일을 크롬으로 열어 주세요. 지금은 녹음 파일 올리기를 쓸 수 있어요.'
  :n==='NotAllowedError'||n==='SecurityError'?'입력 장치 권한이 거부됐어요. 주소창 왼쪽 자물쇠(또는 사이트 정보) 아이콘 → 마이크 → 허용으로 바꾼 뒤 새로고침해 주세요. claude.ai 링크 페이지에서는 마이크가 항상 막혀 있어요. 윈도우라면 설정 → 개인 정보 → 마이크에서 데스크톱 앱 접근도 켜져 있어야 해요.'
  :n==='NotFoundError'||n==='OverconstrainedError'?'입력 장치를 찾지 못했어요. 오디오 인터페이스가 USB로 연결돼 있고 전원이 켜져 있는지 확인한 뒤 다시 "입력 장치 연결"을 눌러 주세요.'
@@ -286,7 +329,7 @@ function meter(src){const c=getCtx(),an=c.createAnalyser();an.fftSize=1024;src.c
   meterRaf=requestAnimationFrame(tick);};tick();}
 $('connect').onclick=async()=>{try{const s=await openMic();const ds=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput');
  const cur=s.getAudioTracks()[0].getSettings().deviceId;$('dev').innerHTML=ds.map(d=>`<option value="${d.deviceId}" ${d.deviceId===cur?'selected':''}>${(d.label||'입력 장치').replace(/[<>&"]/g,'')}</option>`).join('');$('dev').disabled=false;
- meter(getCtx().createMediaStreamSource(s));status('입력 장치를 연결했어요. 악기를 쳐서 레벨이 초록색으로 움직이는지 확인하세요.');}catch(e){micWarn(e);}};
+ LOG('입력 장치 연결');meter(getCtx().createMediaStreamSource(s));status('입력 장치를 연결했어요. 악기를 쳐서 레벨이 초록색으로 움직이는지 확인하세요.');}catch(e){micWarn(e);}};
 $('dev').onchange=async()=>{try{const s=await openMic();meter(getCtx().createMediaStreamSource(s));}catch(e){micWarn(e);}};
 
 
@@ -310,10 +353,10 @@ $('loadYt').onclick=async()=>{const id=ytId($('url').value);if(!id){srcMsg('유�
  stopAll();SRC={kind:'yt',id,name:'유튜브 영상'};showPlayer('yt');resetTab();
  if(yt&&yt.cueVideoById)yt.cueVideoById(id);
  else yt=new YT.Player('yt',{videoId:id,playerVars:{playsinline:1,rel:0},events:{onError:e=>srcMsg([101,150,153].includes(e.data)?'이 영상은 다른 사이트에서 재생이 막혀 있어요. 음원 파일로 올려 주세요.':'영상을 재생하지 못했어요(오류 '+e.data+'). 주소를 확인해 주세요.')}});
- srcMsg('영상을 불러왔어요. 재생하면서 2단계에서 솔로 구간을 골라 주세요.');};
+ LOG('유튜브 불러오기');srcMsg('영상을 불러왔어요. 재생하면서 2단계에서 솔로 구간을 골라 주세요.');};
 async function useBuffer(ab,name,url){stopAll();SRC={kind:'file',buf:ab,name};const a=$('au');if(a.dataset.url)URL.revokeObjectURL(a.dataset.url);a.src=url;a.dataset.url=url;showPlayer('file');resetTab();}
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;srcMsg('파일을 읽는 중이에요...');
- try{const ab=await getCtx().decodeAudioData(await f.arrayBuffer());await useBuffer(ab,f.name,URL.createObjectURL(f));srcMsg(`"${f.name}"을 불러왔어요 (${fmtT(ab.duration)}). 2단계에서 솔로 구간을 골라 주세요.`);$('a').value=fmtT(0);$('b').value=fmtT(Math.min(ab.duration,10));}
+ try{const ab=await getCtx().decodeAudioData(await f.arrayBuffer());await useBuffer(ab,f.name,URL.createObjectURL(f));LOG('음원 파일 불러오기',Math.round(ab.duration));srcMsg(`"${f.name}"을 불러왔어요 (${fmtT(ab.duration)}). 2단계에서 솔로 구간을 골라 주세요.`);$('a').value=fmtT(0);$('b').value=fmtT(Math.min(ab.duration,10));}
  catch(err){srcMsg('이 파일 형식은 읽지 못했어요. wav, mp3, m4a 파일로 올려 주세요.');}e.target.value='';};
 
 // ---------- 2. 구간 ----------
@@ -324,6 +367,26 @@ $('setB').onclick=()=>{if(SRC.kind)$('b').value=fmtT(PL.t());};
 $('loop').onclick=()=>{if(!SRC.kind){srcMsg('먼저 1단계에서 곡을 불러와 주세요.');return;}const s=seg();if(!s)return;stopAll();PL.rate(+$('lrate').value);PL.seek(s[0]);PL.play();clearInterval(loopTm);
  loopTm=setInterval(()=>{const t=PL.t();if(t>=s[1]||t<s[0]-1)PL.seek(s[0]);},80);};
 $('loopStop').onclick=()=>{clearInterval(loopTm);if(SRC.kind)PL.pause();};
+
+// ---------- 분리 도우미 (BS-RoFormer, 내 컴퓨터) ----------
+const SEP={url:'http://127.0.0.1:8765',ready:false,msg:null,tm:0};const esc=t=>String(t).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'})[c]);
+async function checkSep(){clearTimeout(SEP.tm);if($('sepMode').value!=='auto'){sepUI();return;}
+ try{const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),2500);const r=await fetch(SEP.url+'/health',{cache:'no-store',signal:ctl.signal});clearTimeout(to);const j=await r.json();SEP.ready=!!j.ok;SEP.msg=j.ok?null:j.message;}catch(e){SEP.ready=false;SEP.msg=null;}
+ sepUI();SEP.tm=setTimeout(checkSep,SEP.ready?20000:5000);}
+function sepUI(){const on=$('sepMode').value==='auto';$('sepSt').innerHTML=!on?'원곡 소리에서 바로 따요. 반주가 크면 부정확해요.':SEP.ready?'<b style="color:var(--ok)">● 분리 도우미 연결됨</b> · BS-RoFormer-SW 6스템':SEP.msg?`<b style="color:var(--late)">● ${esc(SEP.msg)}</b>`:'<b style="color:var(--bad)">● 분리 도우미가 꺼져 있어요</b> · <a href="#sepHelp" id="sepHow">켜는 방법</a>';const a=$('sepHow');if(a)a.onclick=()=>{$('sepHelp').open=true;};}
+$('sepMode').onchange=checkSep;
+function wavBuf(chs,sr){const C=chs.length,L=chs[0].length,b=new ArrayBuffer(44+L*C*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};w(0,'RIFF');v.setUint32(4,36+L*C*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,C,true);v.setUint32(24,sr,true);v.setUint32(28,sr*C*2,true);v.setUint16(32,C*2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,L*C*2,true);
+ let o=44;for(let i=0;i<L;i++)for(let c=0;c<C;c++){v.setInt16(o,Math.max(-1,Math.min(1,chs[c][i]))*32767,true);o+=2;}return b;}
+async function separate(chs,sr){const R=44100,rs=[];for(const c of chs)rs.push(sr===R?c:await render(c,sr,R,[]));const body=wavBuf(rs,R),stem=INST===INSTS.bass?'bass':'guitar',t0=performance.now();
+ const tick=()=>tabMsg(`BS-RoFormer로 ${INST.label} 소리만 분리하는 중이에요... ${Math.round((performance.now()-t0)/1000)}초 (맥북 CPU로 보통 1~3분)`);tick();const iv=setInterval(tick,1000);
+ try{const r=await fetch(SEP.url+'/separate?stem='+stem,{method:'POST',headers:{'Content-Type':'audio/wav'},body});if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw new Error(m||('HTTP '+r.status));}
+  return await getCtx().decodeAudioData(await r.arrayBuffer());}finally{clearInterval(iv);}}
+let stemUrl=null;function showStem(x,sr,label){if(stemUrl)URL.revokeObjectURL(stemUrl);if(!x){$('stemBox').style.display='none';return;}stemUrl=wavUrl(x,sr);$('stemAu').src=stemUrl;$('stemLab').textContent=label;$('stemBox').style.display='block';}
+async function tabFrom(chs,sr,A){showStem(null);if($('sepMode').value==='auto'){if(!SEP.ready)await checkSep();
+  if(SEP.ready){try{const ab=await separate(chs,sr),x=mono(ab,0,ab.length);showStem(x,ab.sampleRate,`분리된 ${INST.label} 소리 (BS-RoFormer) · 이 소리로 타브를 땄어요`);return await makeTab(x,ab.sampleRate,A,'분리한 '+INST.label+' 소리에서 ');}
+   catch(e){LOG('분리 실패',String(e.message).slice(0,60));tabMsg('분리에 실패해서 원곡 소리로 땄어요: '+e.message);await sleep(1200);}}}
+ const L=chs[0].length,x=new Float32Array(L);chs.forEach(c=>{for(let i=0;i<L;i++)x[i]+=c[i]/chs.length;});
+ return await makeTab(x,sr,A,$('sepMode').value==='auto'?'분리 도우미가 꺼져 있어 원곡 소리에서 바로 ':'');}
 
 // ---------- 3. 타브 만들기 ----------
 function mono(ab,a,b){const out=new Float32Array(Math.max(0,b-a)),C=ab.numberOfChannels;for(let c=0;c<C;c++){const d=ab.getChannelData(c);for(let i=0;i<out.length;i++)out[i]+=d[a+i]/C;}return out;}
@@ -411,17 +474,17 @@ async function captureYt(A,B){if(!navigator.mediaDevices||!navigator.mediaDevice
  const offs=pairs.filter(([,v])=>v>A-0.3&&v<B).map(([ct,v])=>ct-v);if(offs.length<3)throw{name:'NoPlay'};
  const x=new Float32Array(len);let p=0;for(const ch of chunks){x.set(ch,p);p+=ch.length;}
  const off=median(offs),sr=c.sampleRate,a=Math.max(0,Math.floor((A+off-r0)*sr)),b=Math.min(len,Math.ceil((B+off-r0)*sr));return{x:x.slice(a,b),sr};}
-async function makeTab(x,sr,A){tabMsg('타브를 만드는 중이에요...');await sleep(30);let pk=0;for(let i=0;i<x.length;i++)pk=Math.max(pk,Math.abs(x[i]));
+async function makeTab(x,sr,A,pre=''){tabMsg('타브를 만드는 중이에요...');await sleep(30);let pk=0;for(let i=0;i<x.length;i++)pk=Math.max(pk,Math.abs(x[i]));
  if(pk<0.003){tabMsg('받은 소리가 거의 없어요. 볼륨을 확인하고 다시 해 주세요.');return false;}
  TAB=await transcribe(x,sr);if(TAB.length)assign();
  if(!TAB||TAB.length<2){TAB=null;draw();tabMsg('이 구간에서 '+INST.label+' 음을 찾지 못했어요. 솔로가 또렷한 구간으로 다시 잡거나, 기타만 분리한 음원을 올려 주세요.');return false;}
- segA=A;sel=-1;last=null;$('out').style.display='none';setTempo();draw();selInfo();
+ LOG('타브 생성',TAB.length,SRC.name==='예시 솔로'?'예시':pre.startsWith('분리한')?'BS-RoFormer 분리':'원곡 바로');segA=A;sel=-1;last=null;$('out').style.display='none';setTempo();draw();selInfo();
  const bends=TAB.filter(n=>n.bend).length,legs=TAB.filter(n=>n.leg).length;
  const extra=[bends?`벤딩 ${bends}`:'',legs?`해머링·풀링·슬라이드 ${legs}`:''].filter(Boolean).join(', ');
- tabMsg(`음 ${TAB.length}개를 찾았어요${extra?` (${extra})`:''}. 템포 ${TEMPO.bpm}BPM으로 추정했어요. "타브 소리로 듣기"로 원곡과 비교하고, 틀린 음은 눌러서 고쳐 주세요.`);return true;}
+ tabMsg(`${pre}음 ${TAB.length}개를 찾았어요${extra?` (${extra})`:''}. 템포 ${TEMPO.bpm}BPM으로 추정했어요. "타브 소리로 듣기"로 원곡과 비교하고, 틀린 음은 눌러서 고쳐 주세요.`);return true;}
 $('mk').onclick=async()=>{if(!SRC.kind){tabMsg('먼저 1단계에서 곡을 불러와 주세요.');return;}const s=seg();if(!s)return;stopAll();clearInterval(loopTm);$('mk').disabled=true;
- try{if(SRC.kind==='file'){const ab=SRC.buf,sr=ab.sampleRate;await makeTab(mono(ab,Math.floor(s[0]*sr),Math.min(ab.length,Math.ceil(s[1]*sr))),sr,s[0]);}
-  else{let r;try{r=await captureYt(s[0],s[1]);}catch(e){tabMsg(captureErr(e));return;}await makeTab(r.x,r.sr,s[0]);}}
+ try{if(SRC.kind==='file'){const ab=SRC.buf,sr=ab.sampleRate,a=Math.floor(s[0]*sr),b=Math.min(ab.length,Math.ceil(s[1]*sr)),chs=[];for(let c=0;c<Math.min(2,ab.numberOfChannels);c++)chs.push(ab.getChannelData(c).slice(a,b));await tabFrom(chs,sr,s[0]);}
+  else{let r;try{r=await captureYt(s[0],s[1]);}catch(e){tabMsg(captureErr(e));return;}await tabFrom([r.x],r.sr,s[0]);}}
  finally{$('mk').disabled=false;}};
 $('tbpm').addEventListener('change',()=>{bpmUser=!!$('tbpm').value;setTempo();last=null;$('out').style.display='none';draw();});
 $('tap').onclick=()=>{const now=performance.now();taps=taps.filter(t=>now-t<3000);taps.push(now);if(taps.length>=4){const iv=taps.slice(1).map((t,i)=>t-taps[i]);$('tbpm').value=Math.round(60000/median(iv));bpmUser=true;setTempo();draw();tabMsg(`탭 템포 ${$('tbpm').value}BPM으로 맞췄어요. 계속 누르면 더 정확해져요.`);}else tabMsg(`박자에 맞춰 ${4-taps.length}번 더 눌러 주세요.`);};
@@ -456,7 +519,7 @@ new ResizeObserver(()=>{draw();if(last)chart();}).observe($('tab'));
 function plan(){const sp=(+$('speed').value)/100,P=60/TEMPO.bpm,G=g0();const N=TAB.map(n=>({...n,te:(n.t-G)/sp}));const ln=TAB[TAB.length-1];return{sp,bpm:TEMPO.bpm,P,Pp:P/sp,g0:G,N,end:(ln.t+Math.min(1.2,ln.dur)-G)/sp};}
 function bendify(y,sr,semi,st,ramp,len){const out=new Float32Array(len),r1=2**(semi/12);let pos=0;for(let i=0;i<len;i++){const t=i/sr,r=t<st?1:t<st+ramp?1+(r1-1)*(t-st)/ramp:r1;const j=Math.floor(pos),f=pos-j;if(j+1>=y.length)break;out[i]=y[j]*(1-f)+y[j+1]*f;pos+=r;}return out;}
 function note(sr,n,dur,amp,seed){if(!n.bend)return ks(sr,n.midi,dur,amp,seed);return bendify(ks(sr,n.midi,dur*1.2+0.05,amp,seed),sr,n.bend,Math.min(0.07,dur*0.25),Math.min(0.16,dur*0.4),Math.floor(sr*dur));}
-function schedP(mel,clk,orig){const c=getCtx(),pl=plan(),q=pl.Pp,t0=c.currentTime+($('voice').value==='off'?0.3:0.55),start=t0+4*q,nodes=[],tms=[];
+function schedP(mel,clk,orig){const c=getCtx(),pl=plan(),q=pl.Pp,t0=c.currentTime+voiceLead()+0.05,start=t0+4*q,nodes=[],tms=[];
  const bus=c.createGain(),sh=c.createWaveShaper(),cv=new Float32Array(2049);for(let i=0;i<cv.length;i++){const x=i/1024-1,a=Math.abs(x);cv[i]=Math.sign(x)*(a<0.8?a:0.8+0.2*Math.tanh((a-0.8)/0.2));}sh.curve=cv;bus.gain.value=clickVol();bus.connect(sh).connect(c.destination);clickBus=bus;
  const click=(t,acc)=>{const o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain(),lv=acc?1:0.8;o.type='square';o.frequency.value=acc?1600:1100;f.type='lowpass';f.frequency.value=6000;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(lv,t+0.002);g.gain.setValueAtTime(lv,t+0.035);g.gain.exponentialRampToValueAtTime(0.0001,t+0.09);o.connect(f).connect(g).connect(bus);o.start(t);o.stop(t+0.1);nodes.push(o);};
  const beats=Math.ceil(pl.end/q)+1;for(let k=0;k<4+(clk?beats:0);k++)click(t0+k*q,k%4===0);
@@ -501,7 +564,7 @@ function analyzeSong(x,sr,pl,opt={}){
   res[n.k]=r;});
  ringCheck(x,sr,N,res,minI);
  const uo=[...used].map(j=>ons[j]),last=N[N.length-1].tt+off,extra=ons.filter((o,j)=>!used.has(j)&&o>off-0.1&&o<last+0.3&&!uo.some(u=>o>u&&o-u<0.07)).length;
- return summarizeSong(N,res,extra,pl);}
+ return{...summarizeSong(N,res,extra,pl),off};}
 function summarizeSong(N,res,extra,pl){
  const m=N.map(n=>({...n,...res[n.k]})),timed=m.filter(n=>n.dev!=null&&n.st!=='pitch'),devs=timed.map(n=>n.dev),cl=v=>Math.max(0,Math.min(100,Math.round(v)));
  const mean=devs.reduce((a,b)=>a+b,0)/(devs.length||1),std=Math.sqrt(devs.reduce((a,b)=>a+(b-mean)**2,0)/(devs.length||1)),onT=devs.filter(d=>Math.abs(d-mean)<=20).length/(devs.length||1);
@@ -530,7 +593,8 @@ function coach(r){const out=[],sp=Math.round(r.sp*100);
  if(r.std>30)out.push([`박자 흔들림이 커요 (±${Math.round(r.std)}ms)`,`연습 속도를 ${Math.max(50,sp-15)}%로 낮춰 흔들림을 먼저 줄이세요.`]);
  if(!out.length)out.push(['아주 깔끔하게 쳤어요',sp<100?`연습 속도를 ${Math.min(100,sp+10)}%로 올려 보세요.`:'원곡 속도로 완성했어요. "원곡 반주"로 맞춰 쳐 보세요.']);
  return out.slice(0,5);}
-function show(r,label){if(r.error){status(r.error);return;}last=r;window.__last=r;$('out').style.display='block';draw();
+function takeOf(r,x,sr,pl,label){let beats=null;if(r&&!r.error){const b0=r.off-pl.N[0].te,q=pl.Pp,tot=Math.ceil(pl.end/q)+1;beats=[];for(let k=-4;k<tot;k++)beats.push([b0+k*q,((k%4)+4)%4===0]);}showTake(x,sr,beats,label);}
+function show(r,label){LOG(r.error?'분석 실패':'분석 완료',r.error?String(r.error).slice(0,40):r.score,`${label} · 속도 ${$('speed').value}%`);if(r.error){status(r.error);return;}last=r;window.__last=r;$('out').style.display='block';draw();
  $('cScore').textContent=r.score;
  $('cT').textContent=r.sTime;$('cTS').textContent=`±20ms 안 ${Math.round(r.onT*100)}% · 흔들림 ±${Math.round(r.std)}ms`;
  $('cP').textContent=r.sPitch;$('cPS').textContent=`맞은 음 ${Math.round(r.pitchAcc*100)}%${r.bendN.length?` · 벤딩 평균 ${r.bendMean>=0?'+':''}${Math.round(r.bendMean)}센트`:''}`;
@@ -548,12 +612,12 @@ function chart(){const s=$('chart'),W=s.clientWidth,H=s.clientHeight,r=last;if(!
  h+=`<text x="${pl+4}" y="${pt+10}" font-size="11" fill="var(--mute)">ms · 늦음</text>`;s.innerHTML=h;}
 function renderHist(){$('hist').innerHTML=hist.map((h,i)=>{const p=hist[i-1],d=p?`<small class="note"> (${h.score-p.score>=0?'+':''}${h.score-p.score})</small>`:'';return`<div><span>${i+1}회 · ${h.label} · 속도 ${h.sp}%<br><small class="note">±20ms ${Math.round(h.on*100)}% · 흔들림 ±${Math.round(h.std)}ms</small></span><b>${h.score}점${d}</b></div>`}).reverse().join('');}
 $('copy').onclick=async()=>{const r=last;if(!r)return;const t=[`[튠잉 곡 연습 · ${INST.label}] ${SRC.name||''} ${$('a').value}~${$('b').value} · 속도 ${Math.round(r.sp*100)}%`,`종합 ${r.score}점 / 박자 ${r.sTime} · 음정 ${r.sPitch} · 뮤트 ${r.sMute} · 피킹 세기 ${r.sDyn}`,...coach(r).map(([a])=>'- '+a)];
- try{await navigator.clipboard.writeText(t.join('\n'));$('copied').textContent='복사했어요.';}catch(e){$('copied').textContent='이 화면에서는 복사가 막혀 있어요.';}};
+ LOG('결과 복사');try{await navigator.clipboard.writeText(t.join('\n'));$('copied').textContent='복사했어요.';}catch(e){$('copied').textContent='이 화면에서는 복사가 막혀 있어요.';}};
 
 // ---------- 녹음 ----------
 function liveMark(k,dev){const el=$('n'+k);if(el)el.setAttribute('fill',colOf({st:'ok',dev}));const v=Math.max(-60,Math.min(60,dev));$('needle').style.left=(50+v/60*50)+'%';$('liveTxt').textContent=Math.abs(dev)<=8?'딱 맞아요':`${Math.round(Math.abs(dev))}ms ${dev>0?'늦음':'빠름'}`;}
 $('rec').onclick=async()=>{if(recording){recording.finish();return;}if(!needTab())return;stopAll();let s0;
- try{s0=await openMic();}catch(e){micWarn(e);return;}
+ try{s0=await openMic();}catch(e){micWarn(e);return;}LOG('녹음 시작');
  last=null;draw();const c=getCtx(),src=c.createMediaStreamSource(s0),proc=c.createScriptProcessor(2048,1,1),chunks=[];meter(src);let recStart=null,len=0;
  const g=guide(),s=schedP(g.mel,g.clk,g.orig&&!!SRC.kind),N=s.pl.N,hop=Math.round(c.sampleRate*0.005);let Lh=[],tail=new Float32Array(0),floor=null,liveLat=[],mark=new Set(),lastOn=-1;
  proc.onaudioprocess=ev=>{const d=new Float32Array(ev.inputBuffer.getChannelData(0));if(recStart===null)recStart=c.currentTime-ev.inputBuffer.duration;chunks.push(d);
@@ -568,13 +632,11 @@ $('rec').onclick=async()=>{if(recording){recording.finish();return;}if(!needTab(
  const tm=setTimeout(()=>recording&&recording.finish(),(s.end-c.currentTime+1.5)*1000);playing(()=>{if(recording)recording.finish();},0);
  recording={finish:()=>{clearTimeout(tm);s.stop();proc.disconnect();src.disconnect();recording=null;stopFn=null;$('stop').disabled=true;$('rec').textContent='● 녹음(실시간 표시)';
   const x=new Float32Array(len);let p=0;for(const ch of chunks){x.set(ch,p);p+=ch.length;}const exp=s.start-(recStart??s.start),w=g.orig?[exp-0.25,exp+0.7]:[exp-0.08,exp+0.3];
-  status('정밀 분석 중이에요...');setTimeout(()=>show(analyzeSong(x,c.sampleRate,s.pl,{win:w}),'녹음'),30);}};};
+  status('정밀 분석 중이에요...');setTimeout(()=>{const r=analyzeSong(x,c.sampleRate,s.pl,{win:w});takeOf(r,x,c.sampleRate,s.pl,'녹음');show(r,'녹음');},30);}};};
 $('upload').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!needTab()){e.target.value='';return;}status('파일을 읽는 중이에요...');
- try{const ab=await getCtx().decodeAudioData(await f.arrayBuffer());const pl=plan();setTimeout(()=>show(analyzeSong(ab.getChannelData(0),ab.sampleRate,pl),'파일'),30);}catch(err){status('이 파일 형식은 읽지 못했어요. wav, mp3, m4a 파일로 올려 주세요.');}e.target.value='';};
+ try{const ab=await getCtx().decodeAudioData(await f.arrayBuffer());const pl=plan();setTimeout(()=>{const x=ab.getChannelData(0),r=analyzeSong(x,ab.sampleRate,pl);takeOf(r,x,ab.sampleRate,pl,'파일');show(r,'파일');},30);}catch(err){status('이 파일 형식은 읽지 못했어요. wav, mp3, m4a 파일로 올려 주세요.');}e.target.value='';};
 
 // ---------- 예시 ----------
-function wavUrl(x,sr){const b=new ArrayBuffer(44+x.length*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};w(0,'RIFF');v.setUint32(4,36+x.length*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,x.length*2,true);
- for(let i=0;i<x.length;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,x[i]))*32767,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}));}
 const PHRASE=[[0,67,.5],[.5,69,.5],[1,72,.5],[1.5,69,.5],[2,67,1,2],[3,64,.5],[3.5,62,.5],[4,60,.25],[4.25,62,.25,0,'h'],[4.5,64,.25],[4.75,67,.25],[5,69,.5],[5.5,67,.5],[6,62,1,2],[7,60,.5],[7.5,57,1.5]];
 function synthSolo(){const sr=44100,bpm=100,q=60/bpm,lead=0.6,bass=INST===INSTS.bass,sh=bass?-24:0,len=Math.ceil(sr*(lead+11*q)),x=new Float32Array(len);let sd=5;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647*2-1};
  const add=(y,t,g=1)=>{const a=Math.floor(t*sr);for(let i=0;i<y.length&&a+i<len;i++)x[a+i]+=y[i]*g;};
@@ -586,7 +648,7 @@ function synthSolo(){const sr=44100,bpm=100,q=60/bpm,lead=0.6,bass=INST===INSTS.
  const truth=[];PHRASE.forEach(([bt,m,d,bend,leg],i)=>{const nx=PHRASE[i+1],t=lead+bt*q,dur=(nx?nx[0]-bt:d)*q,n={midi:m+sh,bend:bass?0:bend||0};let y=note(sr,n,dur,leg?0.32:0.5,i+9);
   if(!bass)y=y.map(v=>Math.tanh(v*3)*0.42);if(leg){const f=Math.floor(sr*0.006);for(let j=0;j<f&&j<y.length;j++)y[j]*=j/f;}add(y,t);truth.push({t:+(t).toFixed(3),midi:m+sh,bend:bass?0:bend||0,leg:leg||''});});
  return{x,sr,truth};}
-$('demoSrc').onclick=async()=>{const{x,sr,truth}=synthSolo();window.__truth=truth;const c=getCtx(),ab=c.createBuffer(1,x.length,sr);ab.copyToChannel(x,0);await useBuffer(ab,'예시 솔로',wavUrl(x,sr));
+$('demoSrc').onclick=async()=>{LOG('예시 솔로');const{x,sr,truth}=synthSolo();window.__truth=truth;const c=getCtx(),ab=c.createBuffer(1,x.length,sr);ab.copyToChannel(x,0);await useBuffer(ab,'예시 솔로',wavUrl(x,sr));
  $('a').value=fmtT(0);$('b').value=fmtT(x.length/sr);bpmUser=false;$('tbpm').value='';srcMsg('예시 솔로(드럼·베이스 반주 + 디스토션 기타, 100BPM)를 만들었어요. 플레이어로 들어 보세요. 아래에 바로 타브를 만들어 둘게요.');
  await makeTab(x,sr,0);};
 function synthPerf(clean){const pl=plan(),sr=44100,lead=0.6,N=pl.N,t0=N[0].te,len=Math.ceil(sr*(lead+pl.end-t0+1.2)),x=new Float32Array(len);let sd=17;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
@@ -599,10 +661,10 @@ function synthPerf(clean){const pl=plan(),sr=44100,lead=0.6,N=pl.N,t0=N[0].te,le
  for(let i=0;i<len;i++)x[i]+=(rnd()-0.5)*0.003;return{x,sr,pl};}
 $('demo').onclick=()=>{if(!needTab())return;stopAll();const clean=!!window.__demoClean,{x,sr,pl}=synthPerf(clean);
  status(clean?'깔끔한 예시 연주를 분석 중이에요...':'예시 연주(속주에서 서두르고, 벤딩이 반음 모자라고, 한 음을 틀리고, 한 음을 약하게 치고, 잡음이 섞인 연주)를 분석 중이에요...');
- setTimeout(()=>{show(analyzeSong(x,sr,pl),'예시 연주');try{const c=getCtx(),bf=c.createBuffer(1,x.length,sr);bf.copyToChannel(x,0);const s=c.createBufferSource();s.buffer=bf;s.connect(c.destination);s.start();playing(()=>{try{s.stop()}catch(e){}},x.length/sr);}catch(e){}},30);};
+ setTimeout(()=>{const r=analyzeSong(x,sr,pl);takeOf(r,x,sr,pl,'예시 연주');show(r,'예시 연주');try{const c=getCtx(),bf=c.createBuffer(1,x.length,sr);bf.copyToChannel(x,0);const s=c.createBufferSource();s.buffer=bf;s.connect(c.destination);s.start();playing(()=>{try{s.stop()}catch(e){}},x.length/sr);}catch(e){}},30);};
 $('inst').onchange=()=>{INST=INSTS[$('inst').value];stopAll();if(TAB){resetTab();tabMsg(`악기를 ${INST.label}로 바꿨어요. 타브를 다시 만들어 주세요.`);}};
 ['speed','guide'].forEach(id=>$(id).addEventListener('change',()=>{stopAll();}));
-draw();selInfo();
+draw();selInfo();checkSep();
 window.__s={get TAB(){return TAB},get TEMPO(){return TEMPO},analyzeSong,plan,transcribe};
 }
 </script>
