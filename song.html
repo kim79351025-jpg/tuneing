@@ -258,7 +258,10 @@ function ks(sr,midi,dur,amp=0.5,seed=1){const f=440*2**((midi-69)/12),N=Math.max
 function getCtx(){if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();return ctx;}
 function LOG(a,v,x){try{if(window.tuneingLog)window.tuneingLog(a,v,x);}catch(e){}}
 // 판정 기준
-const THS={easy:{ok:45,warn:90,win:0.2,name:'넉넉하게'},normal:{ok:30,warn:60,win:0.15,name:'보통'},hard:{ok:20,warn:45,win:0.12,name:'엄격하게'}};
+const THS={easy:{ok:40,warn:80,win:0.2,name:'넉넉하게'},normal:{ok:25,warn:50,win:0.15,name:'보통'},hard:{ok:15,warn:35,win:0.12,name:'엄격하게'}};
+// 박자 점수: 음마다 정확 1점 → 어긋날수록 감점 → 많이 어긋나거나 놓친 음 0점, 여기에 흔들림 감점
+function timeScore(devs,total,missN,std){const t=TH(),cr=d=>{const a=Math.abs(d);return a<=t.ok?1:a<=t.warn?1-0.9*(a-t.ok)/(t.warn-t.ok):a<=t.warn*2?0.1*(1-(a-t.warn)/t.warn):0;};
+ const credit=devs.reduce((s,d)=>s+cr(d),0)/Math.max(1,total),steady=Math.max(0,Math.min(100,100-Math.max(0,std-t.ok*0.4)*(100/t.ok)));return Math.max(0,Math.min(100,Math.round(credit*65+steady*0.35)));}
 const TH=()=>THS[(document.getElementById('strict')||{}).value]||THS.normal;
 // 사이트에 들어 있는 카운트 목소리: count_female_1~4.wav, count_male_1~4.wav (단어 하나씩)
 const VS={female:null,male:null};
@@ -621,8 +624,8 @@ function summarizeSong(N,res,extra,pl){
  const dn=m.filter(n=>n.db!=null&&!n.leg),sMean={};INST.open.forEach((o,si)=>{sMean[si]=avg(dn.filter(n=>n.s===si).map(n=>n.db));});
  const dres=dn.map(n=>({...n,r:n.db-sMean[n.s]})),dynStd=dres.length>2?Math.sqrt(avg(dres.map(n=>n.r*n.r))):0,weak=dres.filter(n=>n.r<-6);
  const crossM=m.filter(n=>n.ringR!=null),rings=crossM.filter(n=>n.ring);
- const TT=TH(),steady=Math.max(0,Math.min(100,100-(std-TT.ok*0.4)*(50/TT.ok))),sTime=cl(onT*70+steady*0.3),sPitch=cl(pitchAcc*100-Math.max(0,Math.abs(centsMean)-10)*1.5),sMute=cl(100-rings.length*12-extra*6),sDyn=cl(100-(dynStd-2.5)*12-weak.length*8);
- return{notes:res,m,mean,std,onT,drift,fastD,fastN:fast.length,pitchAcc,centsMean,bendN,bendMean,dynStd,weak,dres,crossN:crossM.length,rings:rings.map(n=>n.k),extra,sTime,sPitch,sMute,sDyn,score:Math.round(sTime*0.4+sPitch*0.25+sMute*0.15+sDyn*0.2),
+ const sTime=timeScore(devs.map(d=>d-mean),m.filter(n=>!n.leg).length,0,std),sPitch=cl(pitchAcc*100-Math.max(0,Math.abs(centsMean)-10)*1.5),sMute=cl(100-rings.length*12-extra*6),sDyn=cl(100-(dynStd-2.5)*12-weak.length*8);
+ return{notes:res,m,mean,std,onT,drift,fastD,fastN:fast.length,pitchAcc,centsMean,bendN,bendMean,dynStd,weak,dres,crossN:crossM.length,rings:rings.map(n=>n.k),extra,sTime,sPitch,sMute,sDyn,score:Math.min(sTime+15,Math.round(sTime*0.4+sPitch*0.25+sMute*0.15+sDyn*0.2)),
   cnt:{pitch:m.filter(n=>n.st==='pitch').length,miss:m.filter(n=>n.st==='miss').length,bend:m.filter(n=>n.st==='bend').length,hold:m.filter(n=>n.st==='hold').length,total:m.length},sp:pl.sp};}
 function coach(r){const out=[],sp=Math.round(r.sp*100);
  const bad=r.m.filter(n=>n.st==='pitch'||n.st==='miss');if(bad.length)out.push([`틀리거나 빠진 음 ${bad.length}개`,bad.slice(0,3).map(n=>`${lab(n)}${n.st==='pitch'?`: ${nn(n.got)}이 들림`:': 안 들림'}`).join(' · ')+'. 그 음을 짚는 손가락이 프렛 바로 뒤에 있는지, 앞 음에서 손 모양을 미리 옮겨 두는지 확인하세요.']);
