@@ -308,7 +308,7 @@ function showTake(x,sr,beats,label,marks){takeUrls.forEach(u=>URL.revokeObjectUR
   const u2=wavUrl(z,sr);takeUrls.push(u2);$('myRecC').src=u2;$('myRecCw').style.display='';}else $('myRecCw').style.display='none';
  $('take').style.display='block';$('takeLab').textContent=label?`(${label})`:'';drawWave(y,sr,beats,marks);}
 function drawWave(y,sr,beats,marks){const box=$('waveBox'),svg=$('wave');if(!box||!svg)return;if(!beats||beats.length<2){box.style.display='none';return;}box.style.display='';
- const q=beats[1][0]-beats[0][0],t0=Math.max(0,beats[0][0]-0.25),t1=Math.min(y.length/sr,beats[beats.length-1][0]+0.25);if(t1<=t0){box.style.display='none';return;}
+ const q=beats[1][0]-beats[0][0],t0=Math.max(0,beats[0][0]-0.25),t1=y.length/sr;if(t1<=t0){box.style.display='none';return;}
  const Wv=box.clientWidth||800,pps=Math.max(Wv/(t1-t0),64/q),W=Math.ceil((t1-t0)*pps),H=160,mid=H/2+10,X=t=>(t-t0)*pps,spp=sr/pps;
  let path='';for(let px=0;px<W;px++){const a=Math.max(0,Math.floor(t0*sr+px*spp)),b=Math.min(y.length,Math.floor(t0*sr+(px+1)*spp));let m=0;for(let i=a;i<b;i++){const v=Math.abs(y[i]);if(v>m)m=v;}const h=Math.max(0.5,m*(H/2-16));path+=`M${px+0.5} ${(mid-h).toFixed(1)}V${(mid+h).toFixed(1)}`;}
  let h='';beats.forEach(([t,acc])=>{if(t<t0||t>t1)return;h+=`<line x1="${X(t)}" x2="${X(t)}" y1="18" y2="${H}" stroke="var(--mute)" stroke-width="${acc?1.6:1}" ${acc?'':'stroke-dasharray="3 3"'} opacity="${acc?0.9:0.55}"/>`;});
@@ -676,7 +676,7 @@ $('rec').onclick=async()=>{if(busy)return;if(recording){recording.finish();retur
   tail=all.slice(p);};
  src.connect(proc);const mute=c.createGain();mute.gain.value=0;proc.connect(mute).connect(c.destination);
  $('rec').textContent='■ 녹음 끝내기';status(`한 마디 카운트 뒤 첫 음이에요(${g.name}, ${s.pl.sp*100}% 속도). 반주는 꼭 이어폰으로 들어 주세요.`);
- const tm=setTimeout(()=>recording&&recording.finish(),(s.end-c.currentTime+1.5)*1000);playing(()=>{if(recording)recording.finish();},0);
+ const tm=setTimeout(()=>recording&&recording.finish(),(s.end-c.currentTime+Math.max(3,8*s.pl.Pp))*1000);playing(()=>{if(recording)recording.finish();},0);
  recording={finish:()=>{clearTimeout(tm);s.stop();proc.disconnect();src.disconnect();recording=null;stopFn=null;$('stop').disabled=true;$('rec').textContent='● 녹음(실시간 표시)';
   const x=new Float32Array(len);let p=0;for(const ch of chunks){x.set(ch,p);p+=ch.length;}const exp=s.start-(recStart??s.start),w=g.orig?[exp-0.25,exp+0.7]:[exp-0.08,exp+0.3];
   runAnalysis(()=>{const r=analyzeSong(x,c.sampleRate,s.pl,{win:w});takeOf(r,x,c.sampleRate,s.pl,'녹음');show(r,'녹음');});}};};
