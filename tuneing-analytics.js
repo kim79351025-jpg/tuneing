@@ -1,5 +1,5 @@
 /* 튠잉 이용 기록 (구글 애널리틱스 + 구글 시트)
- * 아래 두 줄만 채우면 모든 페이지에 적용돼요. 비워 두면 기록하지 않아요.
+ * 아래 두 줄만 채우면 모든 페이지에 적용됨 · 비워 두면 기록하지 않음
  */
 var TUNEING_GA_ID = 'G-CM3VYB4T7Q';      // 구글 애널리틱스 측정 ID
 var TUNEING_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzBRz1LNPRO9WH2DobzY4Ybt85FHrG6AP6goZqHVKZazq0b4c2Um2m3Lx2gE0X04-h_/exec';  // 구글 시트 Apps Script 웹 앱 주소
@@ -63,7 +63,7 @@ var TUNEING_SHEET_URL = 'https://script.google.com/macros/s/AKfycbzBRz1LNPRO9WH2
   function note() {
     if (!GA && !SHEET) return;
     var p = document.createElement('p');
-    p.textContent = '서비스 개선을 위해 익명 이용 기록(방문, 체류 시간, 버튼 사용, 점수)을 모아요. 이름·연락처·녹음 소리는 모으지 않아요.';
+    p.textContent = '서비스 개선을 위해 익명 이용 기록(방문, 체류 시간, 버튼 사용, 점수)을 수집 · 이름·연락처·녹음 소리는 모으지 않음';
     p.style.cssText = 'font-size:12px;color:#7a828e;max-width:70ch;margin:24px max(5vw,16px) 24px;line-height:1.5';
     document.body.appendChild(p);
   }

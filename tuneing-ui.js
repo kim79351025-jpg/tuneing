@@ -64,7 +64,7 @@ const fb = {
     this.cur = -1; this.tx = 1e9;
     this.el.style.display = this.notes.length ? '' : 'none';
     this.layout(); this.paint(-1, null);
-    this.info(this.notes.length ? '▶를 누르면 칠 음이 순서대로 켜져요' : '');
+    this.info(this.notes.length ? '▶를 누르면 칠 음이 순서대로 켜짐' : '');
   },
   info(t){ const e=document.getElementById('fbinfo'); if(e) e.textContent=t; },
   paint(cur, now){
@@ -84,12 +84,12 @@ const fb = {
     if(!this.mount()) return;
     if(notes) this.set(notes, this.ns, true);
     this.ctx = ctx; this.run0 = start; this.cur = -1;
-    this.info('카운트인 중… 첫 음을 준비하세요');
+    this.info('카운트인 중… 첫 음을 준비');
     const N=this.notes, last = N.length ? N[N.length-1].t : 0;
     const step = ()=>{
       const now = this.ctx.currentTime - this.run0;
       let c = -1; while(c+1<N.length && N[c+1].t <= now + 0.02) c++;
-      if(c!==this.cur){ this.cur=c; this.paint(c, now); this.focus(Math.max(0,c+ (c<0?1:0))); const n=N[c]; if(n) this.info(`${c+1} / ${N.length} · ${n.fret}프렛${n.finger?` · ${n.finger}번 손가락`:''}`); else this.info(now<0?'카운트인 중… 첫 음을 준비하세요':''); }
+      if(c!==this.cur){ this.cur=c; this.paint(c, now); this.focus(Math.max(0,c+ (c<0?1:0))); const n=N[c]; if(n) this.info(`${c+1} / ${N.length} · ${n.fret}프렛${n.finger?` · ${n.finger}번 손가락`:''}`); else this.info(now<0?'카운트인 중… 첫 음을 준비':''); }
       const nx = N[c+1];
       if(nx && this.ring){
         const dt = nx.t - now, k = Math.max(0, Math.min(1, dt/this.lead));
@@ -97,7 +97,7 @@ const fb = {
         this.ring.style.opacity = dt < this.lead ? (0.25+0.75*(1-k)).toFixed(2) : '0';
         this.ring.style.transform = `translate(-50%,-50%) scale(${(1+k*1.6).toFixed(3)})`;
       } else if(this.ring) this.ring.style.opacity='0';
-      if(now > last + 1.5){ this.raf=0; if(this.ring) this.ring.style.opacity='0'; this.paint(-1); this.info('끝! 결과를 확인해 보세요'); return; }
+      if(now > last + 1.5){ this.raf=0; if(this.ring) this.ring.style.opacity='0'; this.paint(-1); this.info('끝! 결과를 확인'); return; }
       this.raf = requestAnimationFrame(step);
     };
     cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(step);
@@ -133,7 +133,7 @@ function tidy(){
   // 3) 처음 온 사람 안내를 맨 위에
   if(rec && !document.getElementById('firstGuide')){
     const g=document.createElement('div'); g.id='firstGuide'; g.className='guide1';
-    g.innerHTML='<b>처음이라면</b><ol><li><b>예시 연주로 체험</b>을 눌러 결과 화면을 먼저 보세요</li><li>기타·베이스를 오디오 인터페이스나 멀티이펙터(USB)에 꽂고 <b>입력 장치 연결</b></li><li>메트로놈은 이어폰으로 들으면서 <b>● 녹음</b></li></ol><button type="button" class="x" aria-label="안내 닫기">닫기</button>';
+    g.innerHTML='<b>처음이라면</b><ol><li><b>예시 연주로 체험</b>을 눌러 결과 화면을 먼저 보기</li><li>기타·베이스를 오디오 인터페이스나 멀티이펙터(USB)에 꽂고 <b>입력 장치 연결</b></li><li>메트로놈은 이어폰으로 들으면서 <b>● 녹음</b></li></ol><button type="button" class="x" aria-label="안내 닫기">닫기</button>';
     const first=(document.querySelector('.drills')||bar||recBar);
     try{ if(localStorage.getItem('tuneing_guide_off')!=='1') first.parentNode.insertBefore(g, first); }catch(e){ first.parentNode.insertBefore(g, first); }
     const st=document.getElementById('status'); if(st && /^처음이라면/.test(st.textContent.trim()) && g.isConnected) st.textContent='';
@@ -163,7 +163,7 @@ function keepSettings(){
 function recCheck(){
   const rec=document.getElementById('rec'); if(!rec) return;
   const dlg=document.createElement('dialog'); dlg.id='recDlg'; dlg.className='recdlg';
-  dlg.innerHTML='<h2>녹음 전에 확인해 주세요</h2><ul><li><b>클린 톤</b> · 멀티이펙터라면 디스토션·딜레이 같은 이펙트를 꺼 주세요. 이펙트가 걸리면 음정·버징 판정이 흔들려요.</li><li><b>메트로놈은 이어폰·헤드폰으로</b> · 스피커로 틀면 클릭 소리가 녹음에 섞여요.</li><li><b>조율</b> · 튜너로 맞춘 뒤 녹음해 주세요.</li><li><b>입력 레벨</b> · 지금 <span id="dlgLv">-</span> · 가장 세게 칠 때 초록 구간이면 좋아요.</li></ul><label class="nomore"><input type="checkbox" id="dlgNo"> 다음부터 보지 않기</label><div class="row2"><button type="button" id="dlgCancel">취소</button><button type="button" id="dlgGo" class="rec">확인했어요, 녹음 시작</button></div>';
+  dlg.innerHTML='<h2>녹음 전에 확인 필요</h2><ul><li><b>클린 톤</b> · 멀티이펙터라면 디스토션·딜레이 같은 이펙트를 끄기 · 이펙트가 걸리면 음정·버징 판정이 흔들림</li><li><b>메트로놈은 이어폰·헤드폰으로</b> · 스피커로 틀면 클릭 소리가 녹음에 섞임</li><li><b>조율</b> · 튜너로 맞춘 뒤 녹음</li><li><b>입력 레벨</b> · 지금 <span id="dlgLv">-</span> · 가장 세게 칠 때 초록 구간이면 좋음</li></ul><label class="nomore"><input type="checkbox" id="dlgNo"> 다음부터 보지 않기</label><div class="row2"><button type="button" id="dlgCancel">취소</button><button type="button" id="dlgGo" class="rec">확인 완료, 녹음 시작</button></div>';
   document.body.appendChild(dlg);
   let pass=false;
   rec.addEventListener('click', e=>{
@@ -171,7 +171,7 @@ function recCheck(){
     let off=false; try{ off=localStorage.getItem('tuneing_reccheck_off')==='1'; }catch(err){}
     if(off || typeof dlg.showModal!=='function') return;
     e.stopImmediatePropagation(); e.preventDefault();
-    const lv=document.getElementById('lvlTxt'); document.getElementById('dlgLv').textContent=lv&&lv.textContent.trim()&&lv.textContent.trim()!=='-'?lv.textContent.trim():'아직 연결 전 (녹음을 누르면 연결돼요)';
+    const lv=document.getElementById('lvlTxt'); document.getElementById('dlgLv').textContent=lv&&lv.textContent.trim()&&lv.textContent.trim()!=='-'?lv.textContent.trim():'아직 연결 전 (녹음을 누르면 연결됨)';
     dlg.showModal();
   }, true);
   dlg.querySelector('#dlgCancel').onclick=()=>dlg.close();
