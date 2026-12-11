@@ -125,3 +125,11 @@ details.adv .advin{display:flex;flex-wrap:wrap;gap:10px 12px;padding:8px 0 4px}
 #tchat .tc-in{flex:1;min-width:0;border-radius:999px!important;padding:0 14px;font-size:14px}
 #tchat .tc-send{border-radius:999px;padding:0 16px;background:var(--acc)!important;color:#0B0C0E!important;border-color:var(--acc)!important;font-weight:700}
 @media(max-width:560px){#tchat{right:12px;bottom:12px}#tchat .tc-panel{height:min(70vh,520px)}}
+
+/* 펜타토닉: 스케일 지도·실시간 표시 */
+.fbn.root{background:var(--acc);border-color:#fff;color:#0B0C0E}
+.fbn.dim{opacity:.38}
+.fbn.played{color:#0B0C0E;opacity:1}
+.fbn.hit{background:var(--hc)!important;border-color:#fff!important;color:#0B0C0E!important;transform:scale(1.35);opacity:1;z-index:4;transition:transform .08s}
+.fbn.fbx{background:var(--hc);border:2px solid #fff;color:#fff;transform:scale(1.2);z-index:4;animation:fbfade .5s ease-out forwards}
+@keyframes fbfade{to{opacity:0;transform:scale(1.5)}}

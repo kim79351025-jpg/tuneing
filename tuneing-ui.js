@@ -14,7 +14,7 @@ const fb = {
     const el = document.getElementById('fb3d'); if(!el) return false;
     this.el = el;
     el.innerHTML = '<div class="fbleg"><span><i class="c-cur"></i>지금 칠 음</span><span><i class="c-next"></i>다음 음</span><span><i style="background:var(--ok)"></i>정확</span><span><i style="background:var(--early)"></i>빠름</span><span><i style="background:var(--late)"></i>늦음</span></div><div class="fbcam"><div class="fbb"></div></div><div class="fbinfo" id="fbinfo"></div>';
-    this.cam = el.querySelector('.fbcam'); this.board = el.querySelector('.fbb');
+    this.cam = el.querySelector('.fbcam'); this.board = el.querySelector('.fbb'); this.leg = el.querySelector('.fbleg'); this.leg0 = this.leg.innerHTML;
     new ResizeObserver(()=>this.layout()).observe(el);
     return true;
   },
@@ -57,7 +57,8 @@ const fb = {
     if(!this.mount()) return;
     if(this.raf && !force) return;
     this.stopLoop();
-    this.notes = (notes||[]).map(n=>({s:n.s, fret:Math.max(0,n.fret|0), finger:n.finger, t:n.t||0, col:null}));
+    this.all = false; if(this.leg && this.leg.innerHTML!==this.leg0) this.leg.innerHTML=this.leg0;
+    this.notes = (notes||[]).map(n=>({s:n.s, fret:Math.max(0,n.fret|0), finger:n.finger, t:n.t||0, col:null, root:!!n.root, dim:!!n.dim}));
     const maxF = this.notes.reduce((m,n)=>Math.max(m,n.fret), 0);
     this.build(ns||this.ns, maxF);
     this.els = this.notes.map(n=>{ const e=document.createElement('b'); e.className='fbn'; e.textContent = n.finger ? n.finger : n.fret; this.board.appendChild(e); return e; });
@@ -69,6 +70,7 @@ const fb = {
   info(t){ const e=document.getElementById('fbinfo'); if(e) e.textContent=t; },
   paint(cur, now){
     const N=this.notes;
+    if(this.all){ this.els.forEach((e,i)=>{ const n=N[i]; let cls='fbn next'+(n.root?' root':'')+(n.dim?' dim':''); if(n.col) cls+=' played'; e.style.background=n.col||''; e.style.borderColor=n.col||''; if(e.className!==cls) e.className=cls; }); return; }
     this.els.forEach((e,i)=>{
       const n=N[i]; let cls='fbn';
       if(n.col){ cls+=' done'; e.style.background=n.col; e.style.borderColor=n.col; }
@@ -102,6 +104,32 @@ const fb = {
     };
     cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(step);
   },
+  scaleMap(list, ns, focusFret){
+    if(!this.mount()) return;
+    this.set(list, ns, true); this.all = true;
+    if(this.leg) this.leg.innerHTML='<span><i class="c-cur"></i>근음</span><span><i class="c-next"></i>스케일 음(밝은 쪽 = 지금 포지션)</span><span><i style="background:var(--ok)"></i>친 음</span><span><i style="background:var(--bad)"></i>스케일 밖</span>';
+    this.el.style.display = '';
+    this.info('');
+    this.paint(-1);
+    if(focusFret!=null) this.focusFret(focusFret, true);
+  },
+  focusFret(f, instant){
+    if(!this.W) return; let tx = this.W*0.5 - this.xOf(Math.max(1,f));
+    tx = Math.min(60, Math.max(this.W - this.BW - 40, tx)); if(Math.abs(tx-this.tx)<2) return; this.tx=tx;
+    this.cam.style.transition = instant ? 'none' : 'transform .45s cubic-bezier(.2,.8,.2,1)';
+    this.cam.style.setProperty('--tx', tx+'px');
+  },
+  hit(s, fret, col, label){
+    if(!this.board) return;
+    let i = this.notes.findIndex(n=>n.s===s && n.fret===fret);
+    let e;
+    if(i>=0){ e=this.els[i]; e.classList.add('hit'); e.style.setProperty('--hc', col||'var(--ok)'); clearTimeout(e._t); e._t=setTimeout(()=>{ e.classList.remove('hit'); }, 380); }
+    else {
+      e=document.createElement('b'); e.className='fbn fbx'; e.textContent=label||fret; e.style.left=this.xOf(fret)+'px'; e.style.top=this.yOf(s)+'%'; e.style.setProperty('--hc', col||'var(--bad)');
+      this.board.appendChild(e); setTimeout(()=>e.remove(), 520);
+    }
+    const x=this.xOf(fret)+this.tx; if(x<40 || x>this.W-40) this.focusFret(fret);
+  },
   mark(k, col){ const n=this.notes[k]; if(!n) return; n.col=col; if(!this.raf) this.paint(this.cur); },
   stopLoop(){ cancelAnimationFrame(this.raf); this.raf=0; if(this.ring) this.ring.style.opacity='0'; },
   stop(){ this.stopLoop(); this.paint(-1); }
@@ -109,7 +137,7 @@ const fb = {
 TUNE.fb = fb;
 
 /* ---------------- 화면 정리: 고급 설정 접기 · 첫 안내 · 결과 위치 ---------------- */
-const BASIC=['bpm','sub','strict','speed'];
+const BASIC=['bpm','sub','strict','speed','pkey','ptype','ppos'];
 const PAGE=(location.pathname.split('/').pop()||'index.html').replace('.html','');
 function tidy(){
   const main=document.querySelector('main .wrap'); if(!main) return;
@@ -146,7 +174,7 @@ function tidy(){
 }
 
 /* ---------------- 설정 기억 ---------------- */
-const KEEP=['bpm','sub','csub','strict','fret','guide','cv','voice','pat','speed','lrate'];
+const KEEP=['bpm','sub','csub','strict','fret','guide','cv','voice','pat','speed','lrate','pkey','ptype','ppos','iprog','irep','imix','ivol','icustom'];
 function keepSettings(){
   const key='tuneing_set_'+PAGE; let saved={};
   try{ saved=JSON.parse(localStorage.getItem(key)||'{}'); }catch(e){}
