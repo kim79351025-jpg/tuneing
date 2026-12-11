@@ -34,6 +34,7 @@ from urllib.parse import urlparse, parse_qs
 PORT = int(os.environ.get("TUNEING_PORT", "8765"))
 MOCK = os.environ.get("TUNEING_MOCK") == "1"  # 개발용: 모델 없이 받은 소리를 그대로 돌려줌
 MAX_BYTES = 40 * 1024 * 1024
+MAX_ALL = 160 * 1024 * 1024  # 스튜디오: 곡 전체 (16bit 스테레오 약 8분)
 ALLOWED_ORIGINS = {"https://kim79351025-jpg.github.io", "null"}
 STEMS = ("guitar", "bass", "vocals", "drums", "piano", "other")
 
@@ -97,6 +98,46 @@ def run_separation(in_wav, stem):
     return pick[0], work
 
 
+JOBS = {}  # id -> {"work": 폴더, "stems": {이름: 경로}, "t": 시각}
+
+
+def run_separation_all(in_wav):
+    """in_wav를 6스템으로 분리해서 {스템 이름: 파일 경로}와 임시 폴더를 돌려줌"""
+    work = tempfile.mkdtemp(prefix="tuneing_all_")
+    in_dir = os.path.join(work, "in")
+    out_dir = os.path.join(work, "out")
+    os.makedirs(in_dir)
+    os.makedirs(out_dir)
+    src = os.path.join(in_dir, "song.wav")
+    shutil.copy(in_wav, src)
+    if MOCK:
+        return {st: src for st in STEMS}, work
+    cmd = [CLI, "--input_folder", in_dir, "--store_dir", out_dir, "--device", "cpu"]
+    log("전체 분리 시작: " + " ".join(cmd))
+    p = subprocess.run(cmd, capture_output=True, text=True, timeout=3600)
+    if p.returncode != 0:
+        tail = (p.stderr or p.stdout or "")[-1500:]
+        raise RuntimeError("bs-roformer-infer 실행 실패:\n" + tail)
+    files = [f for f in glob.glob(os.path.join(out_dir, "**", "*.wav"), recursive=True)]
+    stems = {}
+    for st in STEMS:
+        pick = [f for f in files if st in os.path.basename(f).lower() and "instrumental" not in os.path.basename(f).lower()]
+        if pick:
+            stems[st] = pick[0]
+    if not stems:
+        raise RuntimeError("분리 결과 파일을 찾지 못함: %s" % [os.path.basename(f) for f in files])
+    return stems, work
+
+
+def keep_job(stems, work):
+    jid = "%d" % int(time.time() * 1000)
+    JOBS[jid] = {"work": work, "stems": stems, "t": time.time()}
+    for old in sorted(JOBS, key=lambda k: JOBS[k]["t"])[:-3]:  # 최근 3곡만 보관
+        shutil.rmtree(JOBS[old]["work"], ignore_errors=True)
+        JOBS.pop(old, None)
+    return jid
+
+
 def warmup():
     if MOCK:
         state.update(status="ready", message="준비 완료 (테스트 모드)")
@@ -156,13 +197,31 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
-        if urlparse(self.path).path == "/health":
-            self._json(200, {"ok": state["status"] == "ready", "busy": job_lock.locked(), **state})
+        u = urlparse(self.path)
+        if u.path == "/health":
+            self._json(200, {"ok": state["status"] == "ready", "busy": job_lock.locked(), "all": True, **state})
+        elif u.path == "/stem":
+            q = parse_qs(u.query)
+            job = JOBS.get((q.get("id", [""])[0]))
+            name = (q.get("name", [""])[0] or "").lower()
+            if not job or name not in job["stems"]:
+                return self._json(404, {"error": "분리 결과가 없음 (도우미를 다시 켰다면 다시 분리)"})
+            with open(job["stems"][name], "rb") as f:
+                body = f.read()
+            self.send_response(200)
+            self._cors()
+            self.send_header("Content-Type", "audio/wav")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("X-Stem", name)
+            self.end_headers()
+            self.wfile.write(body)
         else:
             self._json(404, {"error": "not found"})
 
     def do_POST(self):
         u = urlparse(self.path)
+        if u.path == "/separate_all":
+            return self._separate_all()
         if u.path != "/separate":
             return self._json(404, {"error": "not found"})
         if state["status"] != "ready":
@@ -205,6 +264,38 @@ class Handler(BaseHTTPRequestHandler):
             shutil.rmtree(tmp, ignore_errors=True)
             if work:
                 shutil.rmtree(work, ignore_errors=True)
+
+
+def _separate_all(self):
+    if state["status"] != "ready":
+        return self._json(503, {"error": state["message"]})
+    n = int(self.headers.get("Content-Length", "0") or 0)
+    if n <= 44 or n > MAX_ALL:
+        return self._json(413, {"error": "파일이 비었거나 너무 큼 (최대 약 8분)"})
+    data = self.rfile.read(n)
+    if not job_lock.acquire(blocking=False):
+        return self._json(429, {"error": "다른 분리 작업이 진행 중 · 잠시 뒤 다시 시도"})
+    tmp = tempfile.mkdtemp(prefix="tuneing_req_")
+    try:
+        t0 = time.time()
+        src = os.path.join(tmp, "song.wav")
+        with open(src, "wb") as f:
+            f.write(data)
+        log("곡 받음 (%.1f MB) → 6스템 분리" % (n / 1048576))
+        stems, work = run_separation_all(src)
+        jid = keep_job(stems, work)
+        sec = time.time() - t0
+        log("6스템 분리 완료 (%.0f초)" % sec)
+        self._json(200, {"id": jid, "stems": sorted(stems), "seconds": round(sec, 1)})
+    except Exception as e:
+        log("분리 실패: " + str(e))
+        self._json(500, {"error": str(e)[-800:]})
+    finally:
+        job_lock.release()
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+Handler._separate_all = _separate_all
 
 
 def main():

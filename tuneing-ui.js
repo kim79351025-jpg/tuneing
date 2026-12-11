@@ -135,6 +135,7 @@ function tidy(){
     const g=document.createElement('div'); g.id='firstGuide'; g.className='guide1';
     g.innerHTML='<b>처음이라면</b><ol><li><b>예시 연주로 체험</b>을 눌러 결과 화면을 먼저 보기</li><li>기타·베이스를 오디오 인터페이스나 멀티이펙터(USB)에 꽂고 <b>입력 장치 연결</b></li><li>메트로놈은 이어폰으로 들으면서 <b>● 녹음</b></li></ol><button type="button" class="x" aria-label="안내 닫기">닫기</button>';
     const first=(document.querySelector('.drills')||bar||recBar);
+    if(!first) return;
     try{ if(localStorage.getItem('tuneing_guide_off')!=='1') first.parentNode.insertBefore(g, first); }catch(e){ first.parentNode.insertBefore(g, first); }
     const st=document.getElementById('status'); if(st && /^처음이라면/.test(st.textContent.trim()) && g.isConnected) st.textContent='';
     g.querySelector('.x').onclick=()=>{g.remove();try{localStorage.setItem('tuneing_guide_off','1')}catch(e){}};
