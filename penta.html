@@ -149,7 +149,7 @@ body.mode-imp .scaleonly{display:none!important}
   <label class="f">음표<select id="sub"><option value="1" selected>4분음표</option><option value="0.5">8분음표</option><option value="0.25">16분음표</option></select></label>
   <label class="f">메트로놈 쪼개기<select id="csub"><option value="1">쪼개지 않음(4분)</option><option value="2">8분으로 쪼개기</option><option value="4">16분으로 쪼개기</option></select></label>
   <label class="f">판정 기준<select id="strict"><option value="easy">넉넉하게 (입문)</option><option value="normal" selected>보통</option><option value="hard">엄격하게</option></select></label>
-  <label class="f">키<select id="pkey"><option value="0">C</option><option value="1">C#</option><option value="2">D</option><option value="3">Eb</option><option value="4">E</option><option value="5">F</option><option value="6">F#</option><option value="7">G</option><option value="8">Ab</option><option value="9" selected>A</option><option value="10">Bb</option><option value="11">B</option></select></label><label class="f">스케일<select id="ptype"><option value="minor" selected>마이너 펜타토닉</option><option value="major">메이저 펜타토닉</option></select></label><label class="f">포지션<select id="ppos"><option value="1" selected>1번 (근음부터)</option><option value="2">2번</option><option value="3">3번</option><option value="4">4번</option><option value="5">5번</option></select></label>
+  <label class="f">키<select id="pkey"><option value="0">C</option><option value="1">C#</option><option value="2">D</option><option value="3">Eb</option><option value="4">E</option><option value="5">F</option><option value="6">F#</option><option value="7">G</option><option value="8">Ab</option><option value="9" selected>A</option><option value="10">Bb</option><option value="11">B</option></select></label><label class="f">스케일<select id="ptype"><option value="minor" selected>마이너 펜타토닉</option><option value="major">메이저 펜타토닉</option></select></label><label class="f">포지션<select id="ppos"><option value="c" selected>한 사이클 (1~5번 전체)</option><option value="1">1번 (근음부터)</option><option value="2">2번</option><option value="3">3번</option><option value="4">4번</option><option value="5">5번</option></select></label>
   <label class="f">연습할 때 들을 소리<select id="guide"><option value="click">메트로놈</option><option value="melody">멜로디</option><option value="both">메트로놈 + 멜로디</option></select></label>
   <label class="f">메트로놈 볼륨 <span id="cvTxt">100%</span><input id="cv" type="range" min="0" max="200" step="10" value="100" style="width:150px;min-height:44px"></label>
   <label class="f">카운트 목소리<select id="voice"><option value="female">여자 목소리</option><option value="male">남자 목소리</option><option value="off">끄기(클릭만)</option></select><span id="vSrc"></span></label>
@@ -234,14 +234,20 @@ const FN=['','1번(검지)','2번(중지)','3번(약지)','4번(새끼)'];
 const $=id=>document.getElementById(id);
 let ctx=null,stopFn=null,endTm=null,last=null,hist=[],stream=null,meterRaf=0,recording=null;
 
-function cfg(){const N0=boxRaw();return{bpm:Math.max(40,Math.min(220,+$('bpm').value||80)),sub:+$('sub').value,key:+$('pkey').value,ptype:$('ptype').value,ppos:+$('ppos').value,fret:Math.min(...N0.map(n=>n.fret)),pat:$('pat').value};}
+function cfg(){const N0=isCycle()?cycleSeq():boxRaw();return{bpm:Math.max(40,Math.min(220,+$('bpm').value||80)),sub:+$('sub').value,key:+$('pkey').value,ptype:$('ptype').value,ppos:$('ppos').value==='c'?0:+$('ppos').value,fret:Math.min(...N0.map(n=>n.fret)),pat:$('pat').value};}
 function pentaPcs(){const k=+$('pkey').value;return($('ptype').value==='major'?[0,2,4,7,9]:[0,3,5,7,10]).map(x=>(x+k)%12);}
-function boxRaw(){const ns=INST.open.length,low=INST.open[ns-1],key=+$('pkey').value,pos=+$('ppos').value,pcs=pentaPcs();
- let root=low+((key-low%12)%12+12)%12;if(root-low<1)root+=12;const list=[];for(let m=root-12;m<root+48;m++)if(pcs.includes(m%12))list.push(m);
- let i=list.indexOf(root)+(pos-1),seq=[];for(let s=ns-1;s>=0;s--)for(let j=0;j<2;j++){const m=list[i++];seq.push({s,midi:m,fret:m-INST.open[s]});}
- let mn=Math.min(...seq.map(n=>n.fret)),mx=Math.max(...seq.map(n=>n.fret));if(mn<1)seq=seq.map(n=>({...n,midi:n.midi+12,fret:n.fret+12}));else if(mx>17&&mn-12>=1)seq=seq.map(n=>({...n,midi:n.midi-12,fret:n.fret-12}));
- const base=Math.min(...seq.map(n=>n.fret));return seq.map(n=>({...n,finger:Math.max(1,Math.min(4,n.fret-base+1)),root:n.midi%12===key}));}
-function notes(){const c=cfg(),up=boxRaw(),order=c.pat==='updown'?up.concat(up.slice(0,-1).reverse()):up;
+function boxAt(pos,shift){const ns=INST.open.length,low=INST.open[ns-1],key=+$('pkey').value,pcs=pentaPcs();
+ let root=low+((key-low%12)%12+12)%12;if(root-low<1)root+=12;const list=[];for(let m=root-24;m<root+60;m++)if(pcs.includes(m%12))list.push(m);
+ let i=list.indexOf(root)+(pos-1),seq=[];for(let s=ns-1;s>=0;s--)for(let j=0;j<2;j++){const m=list[i++]+shift;seq.push({s,midi:m,fret:m-INST.open[s]});}
+ const base=Math.min(...seq.map(n=>n.fret));return seq.map(n=>({...n,pos,finger:Math.max(1,Math.min(4,n.fret-base+1)),root:n.midi%12===key}));}
+function boxRaw(pos){pos=pos||+$('ppos').value||1;let seq=boxAt(pos,0);const mn=Math.min(...seq.map(n=>n.fret)),mx=Math.max(...seq.map(n=>n.fret));
+ if(mn<1)seq=boxAt(pos,12);else if(mx>17&&mn-12>=1)seq=boxAt(pos,-12);return seq;}
+function cycleBoxes(){const c=[];for(const sh of[-12,0,12])for(let p=1;p<=5;p++){const b=boxAt(p,sh),mn=Math.min(...b.map(n=>n.fret));if(mn>=1)c.push({p,sh,mn,b});}
+ c.sort((x,y)=>x.mn-y.mn);const st=c[0];const out=[];let p=st.p,sh=st.sh;for(let k=0;k<5;k++){out.push(boxAt(p,sh));p++;if(p>5){p=1;sh+=12;}}return out;}
+function isCycle(){return $('ppos').value==='c';}
+function cycleSeq(){const bx=cycleBoxes(),upw=[];bx.forEach((b,i)=>{const o=i%2?b.slice().reverse():b;upw.push(...o);});return upw;}
+function posLabel(){if(isCycle()){const bx=cycleBoxes(),fs=bx.flat().map(n=>n.fret);return `한 사이클(${bx.map(b=>b[0].pos).join('→')}번 · ${Math.min(...fs)}~${Math.max(...fs)}프렛)`;}return $('ppos').value+'번 포지션';}
+function notes(){const c=cfg(),up=isCycle()?cycleSeq():boxRaw(),order=c.pat==='updown'?up.concat(up.slice(0,-1).reverse()):up;
  return order.map((n,k)=>({k,s:n.s,finger:n.finger,fret:n.fret,midi:n.midi,root:n.root,beat:k*c.sub,cross:k>0&&order[k-1].s!==n.s}));}
 const spb=()=>60/cfg().bpm;
 
@@ -475,7 +481,7 @@ function chart2(){const s=$('chart2'),W=s.clientWidth,H=s.clientHeight,r=last;if
  N.forEach(n=>{const v=rm[n.k];if(v==null)return;const y0=Y(0),y1=Y(v),a=Math.abs(v);h+=`<rect x="${X(n.k)+bw*0.15}" y="${Math.min(y0,y1)}" width="${Math.max(1,bw*0.7)}" height="${Math.max(1,Math.abs(y1-y0))}" fill="${a<=2?'var(--ok)':a<=4?'var(--late)':'var(--bad)'}" ${r.rings.includes(n.k)?'stroke="var(--late)" stroke-width="2"':''}/>`;});
  h+=`<text x="${pl+4}" y="${pt+10}" font-size="11" fill="var(--mute)">dB</text>`;s.innerHTML=h;}
 function renderHist(){$('hist').innerHTML=hist.map((h,i)=>{const p=hist[i-1];const d=p?`<small class="note"> (${h.score-p.score>=0?'+':''}${h.score-p.score})</small>`:'';return`<div><span>${i+1}회 · ${h.label} · ${h.bpm}BPM ${h.sub} · ${h.pat}<br><small class="note">정확 ${Math.round(h.on*100)}% · 흔들림 ±${Math.round(h.std)}ms</small></span><b>${h.score}점${d}</b></div>`}).reverse().join('');}
-$('copy').onclick=async()=>{const r=last;if(!r)return;const c=cfg(),t=[`[튠잉 펜타토닉 · ${INST.label}] ${c.bpm}BPM ${$('sub').selectedOptions[0].text} · ${$('pat').selectedOptions[0].text} · ${['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'][c.key]} ${c.ptype==='major'?'메이저':'마이너'} 펜타토닉 ${c.ppos}번 포지션`,`종합 ${r.score}점 / 박자 ${r.sTime} · 음정 ${r.sPitch} · 뮤트 ${r.sMute} · 피킹 세기 ${r.sDyn} · 버징 ${r.sBuzz} · 서스테인 ${r.sSus??'-'}`,`정확(±${TH().ok}ms) ${Math.round(r.onT*100)}% / 버징 ${r.buzz.length} / 일찍 끊김 ${r.chokes.length} / 흔들림 ±${Math.round(r.std)}ms / 평균 반음의 ${Math.round(r.centsMean)}% / 세기 편차 ±${r.dynStd.toFixed(1)}dB / 앞 줄 울림 ${r.rings.length} / 잡음 ${r.extra}`,...r.fing.map(g=>`${FN[g.f]} ${g.mean>=0?'+':''}${Math.round(g.mean)}ms`),`줄 넘김 ${Math.round(r.cross.mean-r.inside.mean)}ms`,...coach(r).map(([a,b])=>'- '+a)];
+$('copy').onclick=async()=>{const r=last;if(!r)return;const c=cfg(),t=[`[튠잉 펜타토닉 · ${INST.label}] ${c.bpm}BPM ${$('sub').selectedOptions[0].text} · ${$('pat').selectedOptions[0].text} · ${['C','C#','D','Eb','E','F','F#','G','Ab','A','Bb','B'][c.key]} ${c.ptype==='major'?'메이저':'마이너'} 펜타토닉 ${posLabel()}`,`종합 ${r.score}점 / 박자 ${r.sTime} · 음정 ${r.sPitch} · 뮤트 ${r.sMute} · 피킹 세기 ${r.sDyn} · 버징 ${r.sBuzz} · 서스테인 ${r.sSus??'-'}`,`정확(±${TH().ok}ms) ${Math.round(r.onT*100)}% / 버징 ${r.buzz.length} / 일찍 끊김 ${r.chokes.length} / 흔들림 ±${Math.round(r.std)}ms / 평균 반음의 ${Math.round(r.centsMean)}% / 세기 편차 ±${r.dynStd.toFixed(1)}dB / 앞 줄 울림 ${r.rings.length} / 잡음 ${r.extra}`,...r.fing.map(g=>`${FN[g.f]} ${g.mean>=0?'+':''}${Math.round(g.mean)}ms`),`줄 넘김 ${Math.round(r.cross.mean-r.inside.mean)}ms`,...coach(r).map(([a,b])=>'- '+a)];
  LOG('결과 복사');try{await navigator.clipboard.writeText(t.join('\n'));$('copied').textContent='복사 완료';}catch(e){$('copied').textContent='이 화면에서는 복사가 막혀 있음';}};
 
 // ---------- 입력 장치 · 녹음 ----------
@@ -664,7 +670,7 @@ function coachImp(r){const out=[],pcsNames=scalePcs().map(pnm).join('·'),c=cfg(
  if(r.mad>TH().ok)out.push([3,`${r.grid===0.25?'16분':'8분'} 박에서 평균 ±${Math.round(r.mad)}ms 흔들림`,`메트로놈 쪼개기 켜고 같은 리프 4번 반복 · BPM ${Math.max(50,c.bpm-15)}에서 먼저`]);
  if(r.dens>5)out.push([3,`쉼 없이 계속 침 (초당 ${r.dens.toFixed(1)}음)`,'2마디 치고 2마디 쉬는 질문-대답 연습 · 같은 음 길게 끌기']);
  else if(r.dens<1)out.push([2,`음이 적음 (초당 ${r.dens.toFixed(1)}음)`,'한 마디에 4음 이상 · 8분음표 리듬으로 채워 보기']);
- if(r.usedPcs<4||r.range<10)out.push([2,`사용한 음 ${r.usedPcs}종류 · 음역 ${r.range}반음`,`${c.ppos<5?c.ppos+1:1}번 포지션으로 이어서 높은 음까지 · 5음을 모두 한 번씩`]);
+ if(r.usedPcs<4||r.range<10)out.push([2,`사용한 음 ${r.usedPcs}종류 · 음역 ${r.range}반음`,`${c.ppos===0?'5개 포지션 전체로 넓게':(c.ppos<5?c.ppos+1:1)+'번 포지션으로 이어서'} 높은 음까지 · 5음을 모두 한 번씩`]);
  if(r.cMed>15)out.push([2,`음 높이가 평균 반음의 ${Math.round(r.cMed)}% 어긋남`,'손가락을 프렛 바로 뒤에 · 누르는 힘 일정하게 · 조율 확인']);
  if(r.dynR<4)out.push([1,'세기가 거의 일정 (표현력)','강조할 음은 세게, 프레이즈 끝음은 약하게']);
  const good=[];if(r.sScale>=90)good.push('스케일 음 정확');if(r.sChord!=null&&r.ctPct>=0.6)good.push('강박 코드톤 착지 좋음');if(r.bends)good.push(`벤딩 ${r.bends}회 활용`);if(r.blueN)good.push(`블루노트 ${r.blueN}회`);
@@ -714,6 +720,8 @@ function setMode(m){const sb=$('bpm').closest('.bar'),imp=$('imp'),fb=$('fb3d'),
  $('ivol').oninput=()=>{if(IP.bus)IP.bus.gain.value=(+$('ivol').value)/100;};
  iprogOpts();chart(-1);let m='scale';try{m=localStorage.getItem('tuneing_penta_mode')||'scale'}catch(e){}if(location.hash==='#improv')m='imp';const go=()=>setTimeout(()=>setMode(m),0);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();})();
 window.__imp={analyzeImp,curProg,chordName,chordPcs,scalePcs,posFor,IP};
+
+document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{try{if(!localStorage.getItem('tuneing_penta_cycle')){localStorage.setItem('tuneing_penta_cycle','1');if($('ppos').value!=='c'){$('ppos').value='c';$('ppos').dispatchEvent(new Event('change'));}}}catch(e){}},0));
 
 window.__t={analyze,notes,cfg,ks,spb};
 }
