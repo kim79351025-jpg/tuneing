@@ -215,7 +215,7 @@ async function loadVS(g){if(VS[g])return VS[g];try{const bufs=await Promise.all(
 function vsUI(){const g=(document.getElementById('voice')||{}).value,el=document.getElementById('vSrc'),w=document.getElementById('voffWrap');if(!el)return;
  if(g==='off'){el.textContent='';if(w)w.style.display='none';return;}
  if(VS[g]){el.innerHTML='<span style="color:var(--ok)">● 어떤 BPM이든 클릭에 맞춰 나와요</span>';if(w)w.style.display='none';}
- else{el.textContent='목소리 파일을 불러오지 못해 컴퓨터 음성으로 나와요(조금 어긋날 수 있어요)';if(w)w.style.display='';}}
+ else{el.textContent='기본 음성으로 세어 줘요. 클릭과 어긋나면 아래 목소리 타이밍으로 맞춰 주세요';if(w)w.style.display='';}}
 
 // ---------- 카운트 목소리 ----------
 let voices=[],vTm=[];const SS='speechSynthesis' in window;const loadV=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};if(SS){loadV();speechSynthesis.onvoiceschanged=loadV;}
@@ -421,27 +421,27 @@ function summarizeTech(R){const B=R.bars,avg=a=>a.length?a.reduce((s,v)=>s+v,0)/
  const pdevs=R.picks.filter(p=>p.dev!=null).map(p=>p.dev),mean=avg(pdevs),pstd=sdev(pdevs);
  const tPick=timeScore(pdevs.map(d=>d-mean),R.picks.length,0,pstd);
  if(R.drill==='bend'){cards.push(['목표음 정확도',pc(avg(B.map(b=>b.sAcc))),`평균 ${fmtC(avg(B.filter(b=>b.holdC!=null).map(b=>b.holdC)))}`],['올라가는 속도',pc(avg(B.map(b=>b.sRise))),`평균 ${Math.round(avg(B.filter(b=>b.rise!=null).map(b=>b.rise)))}ms (반 박 = ${Math.round(R.q*500)}ms)`],
-  ['유지 안정',pc(avg(B.map(b=>b.sStab))),`흔들림 ±${Math.round(avg(B.filter(b=>b.holdStd!=null).map(b=>b.holdStd)))}센트`],['릴리즈',pc(avg(B.map(b=>b.sRel))),`원래 음 대비 ${fmtC(avg(B.filter(b=>b.relC!=null).map(b=>b.relC)))}`],['피킹 박자',tPick,`±${T.ok}ms 기준`]);}
+  ['유지 안정',pc(avg(B.map(b=>b.sStab))),`흔들림 ±반음의 ${Math.round(avg(B.filter(b=>b.holdStd!=null).map(b=>b.holdStd)))}%`],['릴리즈',pc(avg(B.map(b=>b.sRel))),`원래 음 대비 ${fmtC(avg(B.filter(b=>b.relC!=null).map(b=>b.relC)))}`],['피킹 박자',tPick,`±${T.ok}ms 기준`]);}
  if(R.drill==='slide'){const all=B.flatMap(b=>[b.up,b.down]);cards.push(['도착 음정',pc(avg(B.map(b=>b.sArr))),`잘못 도착 ${all.filter(o=>o.c==null||Math.abs(o.c)>45).length}번`],['도착 박자',pc(avg(B.map(b=>b.sTime))),`평균 ${fmtMs(avg(all.filter(o=>o.dev!=null).map(o=>o.dev)))}`],
   ['미끄러지는 속도',pc(avg(B.map(b=>b.sSpd))),`평균 ${Math.round(avg(all.filter(o=>o.dur!=null).map(o=>o.dur)))}ms`],['소리 유지',pc(avg(B.map(b=>b.sKeep))),`가장 크게 줄어든 곳 ${Math.round(Math.max(0,...all.filter(o=>o.drop!=null).map(o=>o.drop)))}dB`]);}
- if(R.drill==='vib'){const ok=B.filter(b=>b.rate!=null);cards.push(['바닥 음정',pc(avg(B.map(b=>b.sFloor))),ok.length?`원래 음 대비 ${fmtC(avg(ok.map(b=>b.floor)))}`:'비브라토를 찾지 못함'],['폭',pc(avg(B.map(b=>b.sWidth))),ok.length?`평균 ${Math.round(avg(ok.map(b=>b.width)))}센트 (반음 = 100)`:'-'],
+ if(R.drill==='vib'){const ok=B.filter(b=>b.rate!=null);cards.push(['바닥 음정',pc(avg(B.map(b=>b.sFloor))),ok.length?`원래 음 대비 ${fmtC(avg(ok.map(b=>b.floor)))}`:'비브라토를 찾지 못함'],['폭',pc(avg(B.map(b=>b.sWidth))),ok.length?`평균 반음의 ${Math.round(avg(ok.map(b=>b.width)))}% (반음 = 100)`:'-'],
   ['속도 (박에 맞음)',pc(avg(B.map(b=>b.sRate))),ok.length?`초당 ${avg(ok.map(b=>b.rate)).toFixed(1)}번 / 목표 ${ok[0].target.toFixed(1)}번`:'-'],['규칙성',pc(avg(B.map(b=>b.sReg))),ok.length?`떨림 간격 편차 ${Math.round(avg(ok.map(b=>b.reg))*100)}%`:'-']);}
  if(R.drill==='hp'){const devs=B.flatMap(b=>b.devs),m2=avg(devs),total=B.length*8;cards.push(['박자',timeScore(devs.map(d=>d-m2),total,0,sdev(devs)),`해머링·풀링 놓침 ${B.reduce((s,b)=>s+b.miss,0)}번`],['해머링·풀링 소리 크기',pc(avg(B.map(b=>b.sVol))),`친 음 대비 ${fmtDb(avg(B.filter(b=>b.vol!=null).map(b=>b.vol)))}`],
   ['음정',pc(avg(B.map(b=>b.sPitch))),`평균 ${fmtC(avg(B.flatMap(b=>b.cents)))}`],['풀링 후 줄 끌림',pc(Math.max(0,1-B.reduce((s,b)=>s+b.sharpPull,0)/8)),`높아진 음 ${B.reduce((s,b)=>s+b.sharpPull,0)}개`]);}
  R.cards=cards;R.score=Math.round(avg(cards.map(c=>c[1])));R.bars.forEach(b=>{const v=R.drill==='bend'?(b.sAcc+b.sRise+b.sStab+b.sRel)/4:R.drill==='slide'?(b.sArr+b.sTime+b.sSpd+b.sKeep)/4:R.drill==='vib'?(b.sFloor+b.sWidth+b.sRate+b.sReg)/4:(b.sVol+b.sPitch+Math.max(0,1-b.sharpPull/4)+b.notes.reduce((t,n)=>t+(n.ldev==null?0:grade(Math.abs(n.ldev),T.ok,T.warn*1.5)),0)/4)/4;b.v=v;b.col=v>=0.85?'var(--ok)':v>=0.6?'var(--late)':'var(--bad)';});
  return R;}
-const fmtC=c=>`${c>=0?'+':''}${Math.round(c)}센트`,fmtMs=v=>Math.abs(v)<3?'딱 맞음':`${Math.round(Math.abs(v))}ms ${v<0?'빠름':'늦음'}`,fmtDb=v=>`${v>=0?'+':''}${v.toFixed(1)}dB`;
+const fmtC=c=>`${c>=0?'+':''}반음의 ${Math.round(c)}%`,fmtMs=v=>Math.abs(v)<3?'딱 맞음':`${Math.round(Math.abs(v))}ms ${v<0?'빠름':'늦음'}`,fmtDb=v=>`${v>=0?'+':''}${v.toFixed(1)}dB`;
 function coach(R){const out=[],B=bars(),lab=bi=>`${bi+1}마디(${B[bi].fin.replace(/로 .*/,'')})`;
- if(R.drill==='bend'){R.bars.forEach(b=>{if(b.holdC!=null&&Math.abs(b.holdC)>15)out.push([`${lab(b.bi)}: 목표음보다 ${Math.round(Math.abs(b.holdC))}센트 ${b.holdC<0?'덜 올라갔어요':'더 올라갔어요'}`,b.holdC<0?'1박에 들은 목표음을 머릿속에 그대로 두고, 그 음과 같아질 때까지 밀어요. 손가락만이 아니라 손목을 돌려서 밀면 끝까지 올라가요.':'목표음을 지나쳤어요. 끝까지 미는 게 아니라 1박 음과 같아지는 순간 멈추세요.']);else if(b.holdC==null)out.push([`${lab(b.bi)}: 목표음까지 올라가지 못했어요`,'벤딩하는 손가락 뒤에 나머지 손가락을 붙여 같이 밀어 보세요.']);
+ if(R.drill==='bend'){R.bars.forEach(b=>{if(b.holdC!=null&&Math.abs(b.holdC)>15)out.push([`${lab(b.bi)}: 목표음보다 반음의 ${Math.round(Math.abs(b.holdC))}% ${b.holdC<0?'덜 올라갔어요':'더 올라갔어요'}`,b.holdC<0?'1박에 들은 목표음을 머릿속에 그대로 두고, 그 음과 같아질 때까지 밀어요. 손가락만이 아니라 손목을 돌려서 밀면 끝까지 올라가요.':'목표음을 지나쳤어요. 끝까지 미는 게 아니라 1박 음과 같아지는 순간 멈추세요.']);else if(b.holdC==null)out.push([`${lab(b.bi)}: 목표음까지 올라가지 못했어요`,'벤딩하는 손가락 뒤에 나머지 손가락을 붙여 같이 밀어 보세요.']);
   if(b.rise!=null&&b.rise>R.q*1000*0.6)out.push([`${lab(b.bi)}: 목표음까지 ${Math.round(b.rise)}ms 걸려 느려요`,`반 박(${Math.round(R.q*500)}ms) 안에 도착하도록, 피킹과 동시에 밀기 시작하세요.`]);
-  if(b.holdStd!=null&&b.holdStd>12)out.push([`${lab(b.bi)}: 올린 음이 흔들려요 (±${Math.round(b.holdStd)}센트)`,'도착한 뒤에는 손목을 고정하고, 받치는 손가락으로 힘을 나눠 들어 주세요.']);
-  if(b.relC!=null&&Math.abs(b.relC)>15)out.push([`${lab(b.bi)}: 내린 뒤 음이 원래 음보다 ${Math.round(Math.abs(b.relC))}센트 ${b.relC>0?'높아요':'낮아요'}`,'릴리즈는 끝까지 원래 자리로 돌려놓고, 줄이 옆으로 남아 있지 않게 하세요.']);});}
+  if(b.holdStd!=null&&b.holdStd>12)out.push([`${lab(b.bi)}: 올린 음이 흔들려요 (±반음의 ${Math.round(b.holdStd)}%)`,'도착한 뒤에는 손목을 고정하고, 받치는 손가락으로 힘을 나눠 들어 주세요.']);
+  if(b.relC!=null&&Math.abs(b.relC)>15)out.push([`${lab(b.bi)}: 내린 뒤 음이 원래 음보다 반음의 ${Math.round(Math.abs(b.relC))}% ${b.relC>0?'높아요':'낮아요'}`,'릴리즈는 끝까지 원래 자리로 돌려놓고, 줄이 옆으로 남아 있지 않게 하세요.']);});}
  if(R.drill==='slide'){R.bars.forEach(b=>[['올라갈 때',b.up],['내려올 때',b.down]].forEach(([w,o])=>{if(o.c==null||Math.abs(o.c)>45)out.push([`${lab(b.bi)} ${w}: 도착 음이 틀렸어요`,'눈으로 도착 프렛을 먼저 보고, 손가락이 프렛 바로 뒤에서 멈추게 하세요.']);
   else if(o.dev!=null&&Math.abs(o.dev)>TH().ok*1.5)out.push([`${lab(b.bi)} ${w}: 도착이 ${fmtMs(o.dev)}`,o.dev>0?'박에 도착하려면 그보다 조금 먼저 출발해야 해요. 도착 박의 반의반 박 앞에서 미끄러지기 시작하세요.':'너무 일찍 도착했어요. 박을 기다렸다가 짧게 미끄러지세요.']);
   if(o.drop!=null&&o.drop>10)out.push([`${lab(b.bi)} ${w}: 미끄러지는 동안 소리가 ${Math.round(o.drop)}dB 줄어요`,'누르는 힘이 빠지면 소리가 죽어요. 줄에서 손가락이 떨어지지 않을 만큼 힘을 유지한 채 미끄러지세요.']);}));}
  if(R.drill==='vib'){R.bars.forEach(b=>{if(b.rate==null){out.push([`${lab(b.bi)}: 비브라토가 거의 들리지 않아요`,'폭을 조금 크게(반음 정도) 해서 음이 눈에 띄게 오르내리게 해 보세요.']);return;}
-  if(Math.abs(b.floor)>15)out.push([`${lab(b.bi)}: 비브라토 바닥 음이 원래 음보다 ${Math.round(Math.abs(b.floor))}센트 ${b.floor>0?'높아요':'낮아요'}`,b.floor>0?'올렸다가 원래 음까지 완전히 돌아오지 않아요. 매번 원래 자리까지 내려놓으세요.':'원래 음보다 아래로 떨어져요. 손가락이 프렛 쪽으로 밀리지 않게 하세요.']);
-  if(b.width<40||b.width>110)out.push([`${lab(b.bi)}: 폭이 ${Math.round(b.width)}센트로 ${b.width<40?'좁아요':'넓어요'}`,'반음(100센트)보다 조금 좁은 폭을 목표로, 매번 같은 만큼 올리세요.']);
+  if(Math.abs(b.floor)>15)out.push([`${lab(b.bi)}: 비브라토 바닥 음이 원래 음보다 반음의 ${Math.round(Math.abs(b.floor))}% ${b.floor>0?'높아요':'낮아요'}`,b.floor>0?'올렸다가 원래 음까지 완전히 돌아오지 않아요. 매번 원래 자리까지 내려놓으세요.':'원래 음보다 아래로 떨어져요. 손가락이 프렛 쪽으로 밀리지 않게 하세요.']);
+  if(b.width<40||b.width>110)out.push([`${lab(b.bi)}: 폭이 반음의 ${Math.round(b.width)}%로 ${b.width<40?'좁아요':'넓어요'}`,'반음(100센트)보다 조금 좁은 폭을 목표로, 매번 같은 만큼 올리세요.']);
   if(Math.abs(b.rateErr)>12)out.push([`${lab(b.bi)}: 비브라토가 박보다 ${b.rateErr>0?'빨라요':'느려요'} (${b.rate.toFixed(1)}번/초)`,'메트로놈 쪼개기 소리에 한 번씩 올라가도록 맞춰 보세요.']);
   if(b.reg>0.18)out.push([`${lab(b.bi)}: 떨림 간격이 들쭉날쭉해요`,'손가락이 아니라 손목 회전으로 같은 크기의 움직임을 반복하세요.']);});}
  if(R.drill==='hp'){R.bars.forEach(b=>{if(b.miss)out.push([`${lab(b.bi)}: ${b.kind==='h'?'해머링':'풀링'} 음이 ${b.miss}번 안 났어요`,b.kind==='h'?'손가락 끝으로 프렛 바로 뒤를 망치처럼 빠르게 내려치세요.':'손가락을 그냥 떼지 말고 줄을 살짝 튕기듯 아래로 빼세요.']);
@@ -459,11 +459,12 @@ function curves(R){const B=bars(),box=$('curves'),yr=R.drill==='vib'?[-0.4,1.4]:
   let p='',pen=false;b.C.forEach(o=>{if(o.m==null||o.t<b.t0||o.t>b.t0+4*R.q){pen=false;return;}const v=o.m-b.base;if(v<yr[0]-0.5||v>yr[1]+0.5){pen=false;return;}p+=`${pen?'L':'M'}${X(o.t).toFixed(1)} ${Y(Math.max(yr[0],Math.min(yr[1],v))).toFixed(1)}`;pen=true;});
   h+=`<path d="${p}" fill="none" stroke="${b.col}" stroke-width="2.5"/>`;
   return`<figure><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${bi+1}마디 음높이 곡선">${h}</svg><figcaption><b>${bi+1}마디 · ${B[bi].fin} · ${Math.round(b.v*100)}점</b>${barText(R,b)}</figcaption></figure>`;}).join('');}
-function barText(R,b){if(R.drill==='bend')return`올라가는 데 ${b.rise!=null?Math.round(b.rise)+'ms':'도착 못 함'} · 목표음 ${b.holdC!=null?fmtC(b.holdC):'-'} · 흔들림 ±${b.holdStd!=null?Math.round(b.holdStd):'-'}센트 · 릴리즈 ${b.relC!=null?fmtC(b.relC):'-'}`;
+function barText(R,b){if(R.drill==='bend')return`올라가는 데 ${b.rise!=null?Math.round(b.rise)+'ms':'도착 못 함'} · 목표음 ${b.holdC!=null?fmtC(b.holdC):'-'} · 흔들림 ±반음의 ${b.holdStd!=null?Math.round(b.holdStd):'-'}% · 릴리즈 ${b.relC!=null?fmtC(b.relC):'-'}`;
  if(R.drill==='slide'){const f=(w,o)=>`${w} ${o.c==null?'도착 못 함':`${fmtMs(o.dev)} · ${Math.round(o.dur??0)}ms 동안 · 소리 ${o.drop!=null?'-'+Math.max(0,Math.round(o.drop))+'dB':'-'}`}`;return f('↑',b.up)+'<br>'+f('↓',b.down);}
- if(R.drill==='vib')return b.rate==null?'비브라토를 찾지 못했어요':`바닥 ${fmtC(b.floor)} · 폭 ${Math.round(b.width)}센트 · ${b.rate.toFixed(1)}번/초 (목표 ${b.target.toFixed(1)}) · 간격 편차 ${Math.round(b.reg*100)}%`;
+ if(R.drill==='vib')return b.rate==null?'비브라토를 찾지 못했어요':`바닥 ${fmtC(b.floor)} · 폭 반음의 ${Math.round(b.width)}% · ${b.rate.toFixed(1)}번/초 (목표 ${b.target.toFixed(1)}) · 간격 편차 ${Math.round(b.reg*100)}%`;
  return`${b.kind==='h'?'해머링':'풀링'} 소리 ${b.vol!=null?fmtDb(b.vol):'-'} · 놓침 ${b.miss}번${b.kind==='p'?` · 풀링 뒤 높아진 음 ${b.sharpPull}개`:''}`;}
 function show(R,label){window.__last=R;LOG(R.error?'분석 실패':'분석 완료',R.error?String(R.error).slice(0,40):R.score,`테크닉 ${DR} · ${label} · ${cfg().bpm}BPM`);if(R.error){status(R.error);return;}last=R;$('out').style.display='block';draw();
+ const pc=R.cards.find(c=>/음정|목표음/.test(c[0]));if(pc&&pc[1]<30){$('cScore').textContent='보류';$('scoreNote').textContent=`${DINFO[DR][0]} · 채점 보류`;$('cards').innerHTML=R.cards.map(([a,v,s],i)=>`<div class="card"><small>${'①②③④⑤'[i]} ${a}</small><div class="v">${/음정|목표음/.test(a)?v:'보류'}</div><small>${/음정|목표음/.test(a)?s:'음정을 거의 찾지 못해 채점하지 않았어요'}</small></div>`).join('');$('coach').innerHTML=`<li><b>악기 소리를 제대로 듣지 못했어요 (${pc[0]} ${pc[1]}점)</b>멀티이펙터라면 이펙트를 끄고 클린 톤으로 바꿔 주세요. 조율과 칠 위치(줄·프렛)가 위 악보와 같은지 확인한 뒤 다시 녹음해 주세요.</li>`;status('채점 보류: 음정을 거의 찾지 못해 점수를 매기지 않았어요. 아래 안내를 확인하고 다시 녹음해 주세요.');return;}
  $('cScore').textContent=R.score;$('scoreNote').textContent=`${DINFO[DR][0]} 종합 점수 · ${cfg().bpm}BPM · ${TH().name}`;
  $('cards').innerHTML=R.cards.map(([a,v,s],i)=>`<div class="card"><small>${'①②③④⑤'[i]} ${a}</small><div class="v">${v}</div><small>${s}</small></div>`).join('');
  $('coach').innerHTML=coach(R).map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('');curves(R);

@@ -33,7 +33,7 @@ const fb = {
   yOf(s){ return ((s+0.5)/this.ns)*100; },
   layout(){
     if(!this.el) return;
-    this.W = this.el.clientWidth; this.BW = Math.max(this.W*1.15, this.F*70);
+    this.W = this.el.clientWidth; this.BW = Math.max(this.W*1.15, this.F*(this.W<700?62:70));
     this.board.style.width = this.BW+'px';
     this.board.querySelectorAll('.fbfret').forEach(d=>{ d.style.left = (fretPos(+d.dataset.f,this.F)*this.BW)+'px'; });
     this.board.querySelectorAll('.fbdot').forEach(d=>{ const x=this.xOf(+d.dataset.f); d.style.left=x+'px'; d.style.top = d.classList.contains('fbdot12a')?'30%':d.classList.contains('fbdot12b')?'70%':'50%'; });
@@ -84,7 +84,7 @@ const fb = {
     if(!this.mount()) return;
     if(notes) this.set(notes, this.ns, true);
     this.ctx = ctx; this.run0 = start; this.cur = -1;
-    this.info('');
+    this.info('카운트인 중… 첫 음을 준비하세요');
     const N=this.notes, last = N.length ? N[N.length-1].t : 0;
     const step = ()=>{
       const now = this.ctx.currentTime - this.run0;
@@ -107,6 +107,85 @@ const fb = {
   stop(){ this.stopLoop(); this.paint(-1); }
 };
 TUNE.fb = fb;
+
+/* ---------------- 화면 정리: 고급 설정 접기 · 첫 안내 · 결과 위치 ---------------- */
+const BASIC=['bpm','sub','strict','speed'];
+const PAGE=(location.pathname.split('/').pop()||'index.html').replace('.html','');
+function tidy(){
+  const main=document.querySelector('main .wrap'); if(!main) return;
+  // 1) 연습 설정 줄: 기본 3개만 보이고 나머지는 "고급 설정"으로 접기
+  const anchor=document.getElementById('bpm')||document.getElementById('speed');
+  const bar=anchor&&anchor.closest('.bar');
+  if(bar && !bar.querySelector('details.adv')){
+    const labels=[...bar.querySelectorAll(':scope > label.f')];
+    const adv=labels.filter(l=>{const c=l.querySelector('input,select');return c&&!BASIC.includes(c.id);});
+    if(adv.length){
+      const d=document.createElement('details'); d.className='adv';
+      d.innerHTML='<summary>고급 설정 <span class="note">메트로놈 쪼개기 · 들을 소리 · 볼륨 · 카운트 목소리 · 패턴</span></summary><div class="advin"></div>';
+      const box=d.querySelector('.advin'); adv.forEach(l=>box.appendChild(l)); bar.appendChild(d);
+    }
+  }
+  // 2) 녹음·체험 버튼 줄을 설정 바로 아래로, 입력 장치 줄은 그 아래로
+  const rec=document.getElementById('rec'), recBar=rec&&rec.closest('.bar');
+  const con=document.getElementById('connect'), conBar=con&&con.closest('.bar');
+  if(bar && recBar && recBar.previousElementSibling!==bar && bar.parentNode===recBar.parentNode) bar.after(recBar);
+  if(recBar && conBar && conBar.parentNode===recBar.parentNode && recBar.nextElementSibling!==conBar) recBar.after(conBar);
+  // 3) 처음 온 사람 안내를 맨 위에
+  if(rec && !document.getElementById('firstGuide')){
+    const g=document.createElement('div'); g.id='firstGuide'; g.className='guide1';
+    g.innerHTML='<b>처음이라면</b><ol><li><b>예시 연주로 체험</b>을 눌러 결과 화면을 먼저 보세요</li><li>기타·베이스를 오디오 인터페이스나 멀티이펙터(USB)에 꽂고 <b>입력 장치 연결</b></li><li>메트로놈은 이어폰으로 들으면서 <b>● 녹음</b></li></ol><button type="button" class="x" aria-label="안내 닫기">닫기</button>';
+    const first=(document.querySelector('.drills')||bar||recBar);
+    try{ if(localStorage.getItem('tuneing_guide_off')!=='1') first.parentNode.insertBefore(g, first); }catch(e){ first.parentNode.insertBefore(g, first); }
+    const st=document.getElementById('status'); if(st && /^처음이라면/.test(st.textContent.trim()) && g.isConnected) st.textContent='';
+    g.querySelector('.x').onclick=()=>{g.remove();try{localStorage.setItem('tuneing_guide_off','1')}catch(e){}};
+  }
+  // 4) 결과(점수)를 녹음 다시 듣기보다 위에
+  const out=document.getElementById('out'), take=document.getElementById('take');
+  if(out && take && take.parentNode===out.parentNode && out.compareDocumentPosition(take)&Node.DOCUMENT_POSITION_PRECEDING) take.before(out);
+}
+
+/* ---------------- 설정 기억 ---------------- */
+const KEEP=['bpm','sub','csub','strict','fret','guide','cv','voice','pat','speed','lrate'];
+function keepSettings(){
+  const key='tuneing_set_'+PAGE; let saved={};
+  try{ saved=JSON.parse(localStorage.getItem(key)||'{}'); }catch(e){}
+  KEEP.forEach(id=>{
+    const e=document.getElementById(id); if(!e) return;
+    if(saved[id]!=null && saved[id]!==e.value && (e.tagName!=='SELECT' || [...e.options].some(o=>o.value===saved[id]))){
+      e.value=saved[id]; e.dispatchEvent(new Event('input',{bubbles:true})); e.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    const save=()=>{ saved[id]=e.value; try{ localStorage.setItem(key, JSON.stringify(saved)); }catch(err){} };
+    e.addEventListener('change', save); e.addEventListener('input', save);
+  });
+}
+
+/* ---------------- 녹음 전 확인 ---------------- */
+function recCheck(){
+  const rec=document.getElementById('rec'); if(!rec) return;
+  const dlg=document.createElement('dialog'); dlg.id='recDlg'; dlg.className='recdlg';
+  dlg.innerHTML='<h2>녹음 전에 확인해 주세요</h2><ul><li><b>클린 톤</b> · 멀티이펙터라면 디스토션·딜레이 같은 이펙트를 꺼 주세요. 이펙트가 걸리면 음정·버징 판정이 흔들려요.</li><li><b>메트로놈은 이어폰·헤드폰으로</b> · 스피커로 틀면 클릭 소리가 녹음에 섞여요.</li><li><b>조율</b> · 튜너로 맞춘 뒤 녹음해 주세요.</li><li><b>입력 레벨</b> · 지금 <span id="dlgLv">-</span> · 가장 세게 칠 때 초록 구간이면 좋아요.</li></ul><label class="nomore"><input type="checkbox" id="dlgNo"> 다음부터 보지 않기</label><div class="row2"><button type="button" id="dlgCancel">취소</button><button type="button" id="dlgGo" class="rec">확인했어요, 녹음 시작</button></div>';
+  document.body.appendChild(dlg);
+  let pass=false;
+  rec.addEventListener('click', e=>{
+    if(pass){ pass=false; return; }
+    let off=false; try{ off=localStorage.getItem('tuneing_reccheck_off')==='1'; }catch(err){}
+    if(off || typeof dlg.showModal!=='function') return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    const lv=document.getElementById('lvlTxt'); document.getElementById('dlgLv').textContent=lv&&lv.textContent.trim()&&lv.textContent.trim()!=='-'?lv.textContent.trim():'아직 연결 전 (녹음을 누르면 연결돼요)';
+    dlg.showModal();
+  }, true);
+  dlg.querySelector('#dlgCancel').onclick=()=>dlg.close();
+  dlg.querySelector('#dlgGo').onclick=()=>{ if(dlg.querySelector('#dlgNo').checked){ try{localStorage.setItem('tuneing_reccheck_off','1')}catch(e){} } dlg.close(); pass=true; rec.click(); };
+}
+
+/* ---------------- 결과가 나오면 점수로 이동 ---------------- */
+function scrollOnResult(){
+  const sc=document.getElementById('cScore'); if(!sc) return; let lastT=sc.textContent;
+  new MutationObserver(()=>{ const t=sc.textContent.trim(); if(t===lastT||t==='-') return; lastT=t;
+    const out=document.getElementById('out'); if(out) setTimeout(()=>out.scrollIntoView({behavior:'smooth',block:'start'}),120); }).observe(sc,{childList:true,characterData:true,subtree:true});
+}
+
+document.addEventListener('DOMContentLoaded', ()=>{ try{tidy();}catch(e){console.error(e)} try{keepSettings();}catch(e){console.error(e)} try{recCheck();}catch(e){console.error(e)} try{scrollOnResult();}catch(e){console.error(e)} });
 
 /* ---------------- 연습 기록 ---------------- */
 const KEY='tuneing_runs';

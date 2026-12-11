@@ -99,7 +99,7 @@ a.dl{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;colo
 <header class="band top"><div class="wrap">
 <p class="crumb"><a href="index.html">← 튠잉 처음으로</a></p>
 <h1>튠잉 크로매틱 베이스</h1>
-<p>크로매틱(1-2-3-4) 연습을 메트로놈에 맞춰 녹음하면 기타의 네 가지 기본기, ① 박자 ② 음정 ③ 뮤트 ④ 피킹 세기를 음마다 재서 어느 손가락과 어느 줄 넘김에서 흔들리는지 알려 줍니다.</p>
+<p>메트로놈에 맞춰 크로매틱(1-2-3-4)을 녹음하면 박자·음정·뮤트·피킹 세기·버징·서스테인 6가지를 음마다 재서, 지금 가장 먼저 고칠 것을 알려 줘요.</p>
 </div></header>
 
 <main class="band"><div class="wrap">
@@ -119,7 +119,7 @@ a.dl{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;colo
   <button id="play">▶ 모범 연주</button>
   <button id="click">▶ 반주 듣기</button>
   <button id="stop" disabled>■ 정지</button>
-  <button id="rec" class="rec">● 녹음(실시간 표시)</button>
+  <button id="rec" class="rec">● 녹음</button>
   <span class="file"><button type="button" tabindex="-1">녹음 파일 올리기</button><input id="upload" type="file" accept="audio/*" aria-label="녹음 파일 올리기"></span>
   <button id="demo" class="pri">예시 연주로 체험</button>
 </div>
@@ -239,7 +239,7 @@ async function loadVS(g){if(VS[g])return VS[g];try{const bufs=await Promise.all(
 function vsUI(){const g=(document.getElementById('voice')||{}).value,el=document.getElementById('vSrc'),w=document.getElementById('voffWrap');if(!el)return;
  if(g==='off'){el.textContent='';if(w)w.style.display='none';return;}
  if(VS[g]){el.innerHTML='<span style="color:var(--ok)">● 어떤 BPM이든 클릭에 맞춰 나와요</span>';if(w)w.style.display='none';}
- else{el.textContent='목소리 파일을 불러오지 못해 컴퓨터 음성으로 나와요(조금 어긋날 수 있어요)';if(w)w.style.display='';}}
+ else{el.textContent='기본 음성으로 세어 줘요. 클릭과 어긋나면 아래 목소리 타이밍으로 맞춰 주세요';if(w)w.style.display='';}}
 
 // ---------- 카운트 목소리 ----------
 let voices=[],vTm=[];const SS='speechSynthesis' in window;const loadV=()=>{try{voices=speechSynthesis.getVoices()}catch(e){}};if(SS){loadV();speechSynthesis.onvoiceschanged=loadV;}
@@ -390,8 +390,8 @@ function coach(r){const c=cfg(),out=[];
  if(r.buzz.length)out.push([`지글거리는 소리(버징) 의심 ${r.buzz.length}번`,`${nl(r.buzz)}. 손가락이 줄을 충분히 누르지 못하면 줄이 프렛에 부딪혀 지글거려요. 손가락 끝을 세워 프렛 바로 뒤를 꽉 누르세요.`]);
  if(r.chokes.length)out.push([`소리가 일찍 죽은 음 ${r.chokes.length}개 (서스테인 부족)`,`${nl(r.chokes)}. 다음 음 전에 누르던 힘이 빠졌거나 다른 손가락·손바닥이 줄에 닿았어요. 다음 손가락이 누를 때까지 힘을 유지하세요.`]);
  if(r.rings.length)out.push([`줄을 넘어갈 때 앞 줄이 계속 울려요 (${r.rings.length}곳)`,'다음 줄로 넘어가는 순간 앞 줄을 누르던 손가락의 힘을 살짝 빼서 소리를 끊고, 피킹 손 날(손바닥 옆면)로 안 치는 굵은 줄을 가볍게 덮어 두세요.']);
- if(Math.abs(r.centsMean)>10){const wf=[1,2,3,4].sort((a,b)=>Math.abs(r.fc[b-1])-Math.abs(r.fc[a-1]))[0];out.push([`음이 평균 ${Math.round(Math.abs(r.centsMean))}센트 ${r.centsMean>0?'높아요':'낮아요'}`,r.centsMean>0?`프렛을 필요 이상 세게 누르거나 줄을 옆으로 밀고 있어요(${FN[wf]} 손가락 ${Math.round(r.fc[wf-1])}센트). 소리가 깨끗하게 날 만큼만, 프렛 바로 뒤를 눌러 보세요.`:'프렛에서 너무 먼 곳을 누르고 있어요. 손가락을 프렛 바로 뒤로 붙이세요.']);}
- else{const wf=[1,2,3,4].sort((a,b)=>Math.abs(r.fc[b-1])-Math.abs(r.fc[a-1]))[0];if(Math.abs(r.fc[wf-1])>15)out.push([`${FN[wf]} 손가락 음이 평균 ${Math.round(Math.abs(r.fc[wf-1]))}센트 ${r.fc[wf-1]>0?'높아요':'낮아요'}`,r.fc[wf-1]>0?'그 손가락으로 누를 때 힘이 너무 들어가 줄이 당겨져요. 소리가 날 만큼만 가볍게, 프렛 바로 뒤를 눌러 보세요.':'그 손가락이 프렛에서 멀리 떨어져 있어요. 프렛 바로 뒤로 붙이세요.']);}
+ if(Math.abs(r.centsMean)>10){const wf=[1,2,3,4].sort((a,b)=>Math.abs(r.fc[b-1])-Math.abs(r.fc[a-1]))[0];out.push([`음이 평균 반음의 ${Math.round(Math.abs(r.centsMean))}% ${r.centsMean>0?'높아요':'낮아요'}`,r.centsMean>0?`프렛을 필요 이상 세게 누르거나 줄을 옆으로 밀고 있어요(${FN[wf]} 손가락 반음의 ${Math.round(r.fc[wf-1])}%). 소리가 깨끗하게 날 만큼만, 프렛 바로 뒤를 눌러 보세요.`:'프렛에서 너무 먼 곳을 누르고 있어요. 손가락을 프렛 바로 뒤로 붙이세요.']);}
+ else{const wf=[1,2,3,4].sort((a,b)=>Math.abs(r.fc[b-1])-Math.abs(r.fc[a-1]))[0];if(Math.abs(r.fc[wf-1])>15)out.push([`${FN[wf]} 손가락 음이 평균 반음의 ${Math.round(Math.abs(r.fc[wf-1]))}% ${r.fc[wf-1]>0?'높아요':'낮아요'}`,r.fc[wf-1]>0?'그 손가락으로 누를 때 힘이 너무 들어가 줄이 당겨져요. 소리가 날 만큼만 가볍게, 프렛 바로 뒤를 눌러 보세요.':'그 손가락이 프렛에서 멀리 떨어져 있어요. 프렛 바로 뒤로 붙이세요.']);}
  if(r.dynStd>3.5){const wf=[1,2,3,4].sort((a,b)=>r.fdb[a-1]-r.fdb[b-1])[0];out.push([`피킹 세기가 들쭉날쭉해요 (±${r.dynStd.toFixed(1)}dB)`,r.fdb[wf-1]<-2.5?`특히 ${FN[wf]} 손가락 음이 평균 ${Math.abs(r.fdb[wf-1]).toFixed(1)}dB 작아요. 왼손 누르는 타이밍과 피킹이 어긋나 소리가 덜 나는 경우가 많아요. 피크 끝만 줄에 닿게 하고 같은 깊이로 쳐 보세요.`:'피크가 줄에 닿는 깊이를 일정하게 하고, 손목으로 같은 크기의 움직임을 반복하세요.']);}
  else if(r.fdb.some(v=>v<-3)){const wf=[1,2,3,4].sort((a,b)=>r.fdb[a-1]-r.fdb[b-1])[0];out.push([`${FN[wf]} 손가락 음이 평균 ${Math.abs(r.fdb[wf-1]).toFixed(1)}dB 작아요`,'그 손가락으로 누를 때 힘이 덜 들어가 소리가 죽어요. 손가락을 세워서 끝으로 눌러 보세요.']);}
  const cd=r.cross.mean-r.inside.mean;if(Math.abs(cd)>10)out.push([`줄을 넘어갈 때 평균 ${Math.round(Math.abs(cd))}ms ${cd>0?'늦어요':'빨라요'}`,cd>0?'줄 넘김 직전 음을 치는 동안 피킹 손을 미리 다음 줄 근처로 옮겨 두세요.':'다음 줄로 넘어갈 때 서두르지 말고 박에 맞춰 피킹하세요.']);
@@ -405,16 +405,17 @@ function takeOf(r,x,sr,label){let beats=null,marks=null;if(r&&!r.error){const q=
 let busy=false,lastIn=null;function setBusy(b){busy=b;['rec','demo','play','click'].forEach(id=>{const e=$(id);if(e)e.disabled=b;});const u=$('upload');if(u)u.disabled=b;document.body.classList.toggle('busy',b);}
 function runAnalysis(fn){setBusy(true);status('⏳ 분석 중이에요… 끝날 때까지 잠시만 기다려 주세요.');setTimeout(()=>{try{fn();}catch(e){console.error(e);status('분석 중 문제가 생겼어요. 다시 녹음해 주세요.');}finally{setTimeout(()=>setBusy(false),500);}},60);}
 function show(r,label){window.__last=r;LOG(r.error?'분석 실패':'분석 완료',r.error?String(r.error).slice(0,40):r.score,`${label} · ${cfg().bpm}BPM ${$('sub').selectedOptions[0].text}`);if(r.error){status(r.error);return;}last=r;$('out').style.display='block';draw();
+ if(r.pitchAcc<0.5){$('cScore').textContent='보류';$('cT').textContent=r.sTime;$('cTS').textContent='참고용 (맞은 음이 적어요)';$('cP').textContent=r.sPitch;$('cPS').textContent=`맞은 음 ${Math.round(r.pitchAcc*100)}%`;['cM','cD','cBz','cSu'].forEach(id=>$(id).textContent='보류');['cMS','cDS','cBzS','cSuS'].forEach(id=>$(id).textContent='맞은 음이 적어 채점하지 않았어요');$('coach').innerHTML=`<li><b>악기 소리를 제대로 듣지 못했어요 (맞은 음 ${Math.round(r.pitchAcc*100)}%)</b>멀티이펙터라면 이펙트를 끄고 클린 톤으로 바꿔 주세요. 조율이 맞는지, 시작 프렛·패턴이 위 타브와 같은지 확인한 뒤 다시 녹음해 주세요.</li>`;status('채점 보류: 맞은 음이 절반이 안 돼서 점수를 매기지 않았어요. 아래 안내를 확인하고 다시 녹음해 주세요.');return;}
  $('cScore').textContent=r.score;
  $('cT').textContent=r.sTime;$('cTS').textContent=`±${TH().ok}ms 안 ${Math.round(r.onT*100)}% · 흔들림 ±${Math.round(r.std)}ms · ${TH().name}`;
  $('cBz').textContent=r.sBuzz;$('cBzS').textContent=r.buzz.length?`지글거림 의심 ${r.buzz.length}번`:'지글거림 없음';
  $('cSu').textContent=r.sSus==null?'-':r.sSus;$('cSuS').textContent=r.sSus==null?'음이 짧아 판정 생략 (4분·8분음표에서 판정)':r.chokes.length?`일찍 끊긴 음 ${r.chokes.length}개`:'끝까지 잘 울림';
- $('cP').textContent=r.sPitch;$('cPS').textContent=`맞은 음 ${Math.round(r.pitchAcc*100)}% · 평균 ${r.centsMean>=0?'+':''}${Math.round(r.centsMean)}센트`;
+ $('cP').textContent=r.sPitch;$('cPS').textContent=`맞은 음 ${Math.round(r.pitchAcc*100)}% · ${Math.abs(r.centsMean)<=8?'음 높이 정확':r.centsMean>0?'살짝 높게 눌림':'살짝 낮게 눌림'}`;
  $('cM').textContent=r.sMute;$('cMS').textContent=r.crossN?`줄 넘김 ${r.crossN}곳 중 앞 줄 울림 ${r.rings.length} · 잡음 ${r.extra}`:`잡음 ${r.extra} · 줄 넘김 판정은 템포가 빠르면 생략`;
- $('cD').textContent=r.sDyn;$('cDS').textContent=`세기 편차 ±${r.dynStd.toFixed(1)}dB ${r.dynStd<2?'(매우 고름)':r.dynStd<3.5?'(괜찮음)':'(들쭉날쭉)'}`;
+ $('cD').textContent=r.sDyn;$('cDS').textContent=`${r.dynStd<2?'세기가 매우 고름':r.dynStd<3.5?'세기가 괜찮음':'세기가 들쭉날쭉'} (±${r.dynStd.toFixed(1)}dB)`;
  $('coach').innerHTML=coach(r).map(([a,b])=>`<li><b>${a}</b>${b}</li>`).join('');
  const row=(lab,g)=>{const v=Math.max(-40,Math.min(40,g.mean)),w=Math.abs(v)/40*50;return`<div class="row"><span>${lab}</span><div class="t"><b style="left:${v<0?50-w:50}%;width:${w}%;background:${Math.abs(g.mean)<=10?'var(--ok)':Math.abs(g.mean)<=20?'var(--late)':'var(--bad)'}"></b></div><span class="n">${g.mean>=0?'+':''}${Math.round(g.mean)}ms${g.extra||''}${g.err?` · 실수 ${g.err}`:''}</span></div>`;};
- $('fing').innerHTML='<p class="note">평균보다 늦으면 오른쪽, 빠르면 왼쪽.</p>'+r.fing.map(g=>row(FN[g.f],{...g,extra:` · ${r.fc[g.f-1]>=0?'+':''}${Math.round(r.fc[g.f-1])}센트 · ${r.fdb[g.f-1]>=0?'+':''}${r.fdb[g.f-1].toFixed(1)}dB`})).join('');
+ $('fing').innerHTML='<p class="note">평균보다 늦으면 오른쪽, 빠르면 왼쪽.</p>'+r.fing.map(g=>row(FN[g.f],{...g,extra:` · ${r.fc[g.f-1]>=0?'+':''}반음의 ${Math.round(r.fc[g.f-1])}% · ${r.fdb[g.f-1]>=0?'+':''}${r.fdb[g.f-1].toFixed(1)}dB`})).join('');
  $('strs').innerHTML='<p class="note">줄 넘김: 새 줄의 첫 음.</p>'+r.strs.map(g=>row(INST.names[g.s]+'줄',g)).join('')+row('줄 넘김 음',r.cross)+row('같은 줄 안',r.inside);
  const c=cfg();hist.push({label,score:r.score,on:r.onT,std:r.std,bpm:c.bpm,sub:$('sub').selectedOptions[0].text,pat:$('pat').selectedOptions[0].text});renderHist();chart();chart2();
  status(`${label} 분석 완료: 종합 ${r.score}점 (박자 ${r.sTime} · 음정 ${r.sPitch} · 뮤트 ${r.sMute} · 피킹 세기 ${r.sDyn} · 버징 ${r.sBuzz} · 서스테인 ${r.sSus??'-'}).`);}
@@ -429,7 +430,7 @@ function chart2(){const s=$('chart2'),W=s.clientWidth,H=s.clientHeight,r=last;if
  N.forEach(n=>{const v=rm[n.k];if(v==null)return;const y0=Y(0),y1=Y(v),a=Math.abs(v);h+=`<rect x="${X(n.k)+bw*0.15}" y="${Math.min(y0,y1)}" width="${Math.max(1,bw*0.7)}" height="${Math.max(1,Math.abs(y1-y0))}" fill="${a<=2?'var(--ok)':a<=4?'var(--late)':'var(--bad)'}" ${r.rings.includes(n.k)?'stroke="var(--late)" stroke-width="2"':''}/>`;});
  h+=`<text x="${pl+4}" y="${pt+10}" font-size="11" fill="var(--mute)">dB</text>`;s.innerHTML=h;}
 function renderHist(){$('hist').innerHTML=hist.map((h,i)=>{const p=hist[i-1];const d=p?`<small class="note"> (${h.score-p.score>=0?'+':''}${h.score-p.score})</small>`:'';return`<div><span>${i+1}회 · ${h.label} · ${h.bpm}BPM ${h.sub} · ${h.pat}<br><small class="note">정확 ${Math.round(h.on*100)}% · 흔들림 ±${Math.round(h.std)}ms</small></span><b>${h.score}점${d}</b></div>`}).reverse().join('');}
-$('copy').onclick=async()=>{const r=last;if(!r)return;const c=cfg(),t=[`[튠잉 크로매틱 · ${INST.label}] ${c.bpm}BPM ${$('sub').selectedOptions[0].text} · ${$('pat').selectedOptions[0].text} · 시작 ${c.fret}프렛`,`종합 ${r.score}점 / 박자 ${r.sTime} · 음정 ${r.sPitch} · 뮤트 ${r.sMute} · 피킹 세기 ${r.sDyn} · 버징 ${r.sBuzz} · 서스테인 ${r.sSus??'-'}`,`정확(±${TH().ok}ms) ${Math.round(r.onT*100)}% / 버징 ${r.buzz.length} / 일찍 끊김 ${r.chokes.length} / 흔들림 ±${Math.round(r.std)}ms / 평균 ${Math.round(r.centsMean)}센트 / 세기 편차 ±${r.dynStd.toFixed(1)}dB / 앞 줄 울림 ${r.rings.length} / 잡음 ${r.extra}`,...r.fing.map(g=>`${FN[g.f]} ${g.mean>=0?'+':''}${Math.round(g.mean)}ms`),`줄 넘김 ${Math.round(r.cross.mean-r.inside.mean)}ms`,...coach(r).map(([a,b])=>'- '+a)];
+$('copy').onclick=async()=>{const r=last;if(!r)return;const c=cfg(),t=[`[튠잉 크로매틱 · ${INST.label}] ${c.bpm}BPM ${$('sub').selectedOptions[0].text} · ${$('pat').selectedOptions[0].text} · 시작 ${c.fret}프렛`,`종합 ${r.score}점 / 박자 ${r.sTime} · 음정 ${r.sPitch} · 뮤트 ${r.sMute} · 피킹 세기 ${r.sDyn} · 버징 ${r.sBuzz} · 서스테인 ${r.sSus??'-'}`,`정확(±${TH().ok}ms) ${Math.round(r.onT*100)}% / 버징 ${r.buzz.length} / 일찍 끊김 ${r.chokes.length} / 흔들림 ±${Math.round(r.std)}ms / 평균 반음의 ${Math.round(r.centsMean)}% / 세기 편차 ±${r.dynStd.toFixed(1)}dB / 앞 줄 울림 ${r.rings.length} / 잡음 ${r.extra}`,...r.fing.map(g=>`${FN[g.f]} ${g.mean>=0?'+':''}${Math.round(g.mean)}ms`),`줄 넘김 ${Math.round(r.cross.mean-r.inside.mean)}ms`,...coach(r).map(([a,b])=>'- '+a)];
  LOG('결과 복사');try{await navigator.clipboard.writeText(t.join('\n'));$('copied').textContent='복사했어요.';}catch(e){$('copied').textContent='이 화면에서는 복사가 막혀 있어요.';}};
 
 // ---------- 입력 장치 · 녹음 ----------

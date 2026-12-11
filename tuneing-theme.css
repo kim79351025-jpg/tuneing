@@ -78,3 +78,29 @@ h2{font-size:18px;letter-spacing:-.01em}
 .fbleg .c-cur{background:var(--acc)}.fbleg .c-next{border:1.5px solid var(--ink);box-sizing:border-box}
 .fbinfo{position:absolute;right:20px;top:14px;font:500 13px var(--num);color:var(--ink);z-index:5}
 @media(max-width:700px){.fb3d{height:240px}.fbcam{top:64px;height:150px}.fbinfo{top:auto;bottom:10px}}
+
+/* 사용성 개선 (2026-12-11) */
+button,select,input[type=number],input[type=text],input[type=url]{min-height:44px}
+.guide1{position:relative;background:var(--sel);border:1px solid #3A3260;border-radius:14px;padding:14px 18px 12px;margin:0 0 16px;font-size:14px;line-height:1.6}
+.guide1>b{color:var(--acc)}
+.guide1 ol{margin:4px 0 0;padding-left:20px}
+.guide1 .x{position:absolute;right:10px;top:8px;min-height:36px;font-size:12px;padding:0 10px;border-radius:999px}
+details.adv{flex-basis:100%;background:transparent!important;border:none!important;padding:0!important;margin:2px 0 0!important}
+details.adv>summary{cursor:pointer;color:var(--ink);font-size:14px;min-height:44px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+details.adv>summary .note{color:var(--quiet);font-size:12px}
+details.adv .advin{display:flex;flex-wrap:wrap;gap:10px 12px;padding:8px 0 4px}
+.recdlg{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:22px 24px;max-width:min(520px,92vw)}
+.recdlg::backdrop{background:rgba(0,0,0,.6)}
+.recdlg h2{margin:0 0 10px;font-size:18px}
+.recdlg ul{margin:0 0 12px;padding-left:18px;font-size:14px;line-height:1.65;color:var(--mute)}
+.recdlg ul b{color:var(--ink)}
+.recdlg .nomore{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);min-height:44px}
+.recdlg .row2{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+@media(max-width:700px){
+ .fb3d{height:320px}
+ .fbcam{top:56px;height:200px;transform:translateX(var(--tx)) rotateX(30deg)}
+ .fbn{width:26px;height:26px;margin:-13px 0 0 -13px;font-size:12px}
+ .fbring{width:26px;height:26px}
+ .fbinfo{top:auto;bottom:10px;right:14px;left:14px;text-align:right;font-size:12px}
+ .fbleg{gap:4px 10px;font-size:11px}
+}
