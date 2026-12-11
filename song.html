@@ -107,6 +107,10 @@ input[type=text]{width:110px}
 #selTxt{font-size:14px;color:var(--mute);min-width:220px}
 #tab rect.nt{cursor:pointer}
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tuneing-theme.css">
+<script src="tuneing-ui.js"></script>
 </head>
 <body>
 <header class="band top"><div class="wrap">
@@ -154,7 +158,8 @@ input[type=text]{width:110px}
  </div>
  <p class="note" id="tabMsg">유튜브는 버튼을 누르면 공유 창이 떠요. "이 탭"을 고르고 "탭 오디오도 공유"를 켜면, 구간을 한 번 재생하며 소리를 받아 타브로 바꿔요(크롬 PC).</p>
  <div id="stemBox" style="display:none;margin:0 0 12px;max-width:720px"><div class="note" id="stemLab">분리된 소리</div><audio id="stemAu" controls style="width:100%"></audio></div>
- <div class="sheet">
+ <div class="fb3d" id="fb3d" aria-hidden="true"></div>
+<div class="sheet">
   <svg id="tab" role="img" aria-label="생성된 타브 악보"></svg>
   <div class="edit" id="edit"><span id="selTxt">타브가 만들어지면 음을 눌러 고칠 수 있어요</span><button data-e="up">반음 ↑</button><button data-e="down">반음 ↓</button><button data-e="str">다른 줄로</button><button data-e="bend">벤딩 바꾸기</button><button data-e="del">삭제</button></div>
   <div class="legend"><span>7b9 = 7프렛을 9프렛 음까지 벤딩</span><span>h 해머링 · p 풀링 · / \ 슬라이드</span><span>세로 점선 = 박, 실선 = 마디</span></div>
@@ -541,7 +546,7 @@ const lab=n=>`${n.k+1}번째 음(${INST.names[n.s]}줄 ${n.fret}프렛${n.bend?'
 function colOf(s){if(!s||s.st==='miss')return'var(--bg)';if(s.st==='hold')return'var(--hold)';if(s.st==='pitch')return'var(--bad)';if(s.st==='bend')return'#9b5de5';if(s.dev==null)return'var(--ok)';const t=TH(),a=Math.abs(s.dev);if(a<=t.ok)return'var(--ok)';return s.dev<0?(a<=t.warn?'var(--early)':'var(--early2)'):(a<=t.warn?'var(--late)':'var(--late2)');}
 function legend(){const t=TH();$('legend').innerHTML=`<span><i style="background:var(--ok)"></i>정확 (±${t.ok}ms)</span><span><i style="background:var(--early)"></i>조금 빠름</span><span><i style="background:var(--early2)"></i>많이 빠름</span><span><i style="background:var(--late)"></i>조금 늦음</span><span><i style="background:var(--late2)"></i>많이 늦음</span><span><i style="background:#9b5de5"></i>벤딩 부족/과함</span><span><i style="background:var(--bad)"></i>다른 음</span><span><i style="border:2px dashed var(--bad)"></i>놓친 음</span>`;}
 function g0(){const P=60/TEMPO.bpm,t1=TAB[0].t;let g=TEMPO.phase+Math.floor((t1-TEMPO.phase)/P)*P;if(g>t1+1e-6)g-=P;return g;}
-function draw(){const svg=$('tab');if(!TAB||!TAB.length){svg.innerHTML='';svg.style.height='40px';svg.setAttribute('viewBox','0 0 10 40');return;}
+function draw(){TUNE.fb&&TUNE.fb.set((TAB||[]).map(n=>({s:n.s,fret:n.fret,finger:n.finger})),INST.open.length);const svg=$('tab');if(!TAB||!TAB.length){svg.innerHTML='';svg.style.height='40px';svg.setAttribute('viewBox','0 0 10 40');return;}
  const W=svg.clientWidth||900,ns=INST.open.length,lm=24,gap=W<600?15:17,rowH=ns*gap+40,P=60/TEMPO.bpm,G0=g0();
  const t0=Math.min(TAB[0].t-0.12,G0-0.05),tEnd=TAB[TAB.length-1].t+Math.min(1,TAB[TAB.length-1].dur)+0.15;
  const iois=TAB.slice(1).map((n,i)=>n.t-TAB[i].t).filter(v=>v>0.02),minI=iois.length?Math.max(0.07,Math.min(...iois)):0.3;
@@ -575,10 +580,10 @@ function schedP(mel,clk,orig){const c=getCtx(),pl=plan(),q=pl.Pp,t0=c.currentTim
  let lag=0;if(orig&&SRC.kind){const from=segA+pl.g0-4*pl.P;PL.pause();PL.rate(pl.sp);PL.seek(Math.max(0,from));const delay=Math.max(0,t0-c.currentTime+(from<0?-from/pl.sp:0));if(SRC.kind==='yt')lag=0.25;
   tms.push(setTimeout(()=>PL.play(),delay*1000));tms.push(setTimeout(()=>PL.pause(),(start+pl.end+1-c.currentTime)*1000));}
  nodes.push(...countVoice(t0,q,1,pl.bpm*pl.sp,bus));
- return{start,end:start+pl.end,pl,lag,stop:()=>{stopVoice();tms.forEach(clearTimeout);nodes.forEach(n=>{try{n.stop()}catch(e){}});if(orig&&SRC.kind)PL.pause();}};}
+ TUNE.fb&&TUNE.fb.run(c,start,pl.N.map(n=>({s:n.s,fret:n.fret,finger:n.finger,t:n.te})));return{start,end:start+pl.end,pl,lag,stop:()=>{stopVoice();tms.forEach(clearTimeout);nodes.forEach(n=>{try{n.stop()}catch(e){}});if(orig&&SRC.kind)PL.pause();}};}
 let clickBus=null;const clickVol=()=>(+$('cv').value)/100;
 $('cv').addEventListener('input',()=>{$('cvTxt').textContent=$('cv').value+'%';if(clickBus)clickBus.gain.setTargetAtTime(clickVol(),getCtx().currentTime,0.01);});
-function stopAll(){stopVoice();if(stopFn){const f=stopFn;stopFn=null;f();}clearTimeout(endTm);$('stop').disabled=true;}
+function stopAll(){stopVoice();TUNE.fb&&TUNE.fb.stop();if(stopFn){const f=stopFn;stopFn=null;f();}clearTimeout(endTm);$('stop').disabled=true;}
 function playing(stop,secs){stopFn=stop;$('stop').disabled=false;clearTimeout(endTm);if(secs)endTm=setTimeout(()=>{stopFn=null;$('stop').disabled=true;},secs*1000+300);}
 $('stop').onclick=()=>{stopAll();status('멈췄어요.');};
 const guide=()=>{const g=$('guide').value;return{mel:g==='melody'||g==='both',clk:g==='click'||g==='both',orig:g==='orig',name:$('guide').selectedOptions[0].text};};
@@ -665,7 +670,7 @@ $('copy').onclick=async()=>{const r=last;if(!r)return;const t=[`[튠잉 곡 연�
  LOG('결과 복사');try{await navigator.clipboard.writeText(t.join('\n'));$('copied').textContent='복사했어요.';}catch(e){$('copied').textContent='이 화면에서는 복사가 막혀 있어요.';}};
 
 // ---------- 녹음 ----------
-let liveAvg=null;function liveMark(k,dev){const el=$('n'+k);if(el)el.setAttribute('fill',colOf({st:'ok',dev}));const t=TH(),R=t.warn*1.7;liveAvg=liveAvg==null?dev:liveAvg*0.65+dev*0.35;const v=Math.max(-R,Math.min(R,liveAvg));$('needle').style.left=(50+v/R*50)+'%';$('liveTxt').textContent=Math.abs(liveAvg)<=t.ok?'좋아요, 박에 맞아요':`${liveAvg<0?'빨라요':'느려요'} · 평균 ${Math.round(Math.abs(liveAvg))}ms`;$('liveTxt').style.color=colOf({st:'ok',dev:liveAvg});}
+let liveAvg=null;function liveMark(k,dev){TUNE.fb&&TUNE.fb.mark(k,colOf({st:'ok',dev}));const el=$('n'+k);if(el)el.setAttribute('fill',colOf({st:'ok',dev}));const t=TH(),R=t.warn*1.7;liveAvg=liveAvg==null?dev:liveAvg*0.65+dev*0.35;const v=Math.max(-R,Math.min(R,liveAvg));$('needle').style.left=(50+v/R*50)+'%';$('liveTxt').textContent=Math.abs(liveAvg)<=t.ok?'좋아요, 박에 맞아요':`${liveAvg<0?'빨라요':'느려요'} · 평균 ${Math.round(Math.abs(liveAvg))}ms`;$('liveTxt').style.color=colOf({st:'ok',dev:liveAvg});}
 $('rec').onclick=async()=>{if(busy)return;if(recording){recording.finish();return;}if(!needTab())return;stopAll();let s0;
  try{s0=await openMic();}catch(e){micWarn(e);return;}LOG('녹음 시작');
  last=null;liveAvg=null;$('liveTxt').textContent='실시간 박자';$('liveTxt').style.color='';$('needle').style.left='50%';draw();const c=getCtx(),src=c.createMediaStreamSource(s0),proc=c.createScriptProcessor(2048,1,1),chunks=[];meter(src);let recStart=null,len=0;

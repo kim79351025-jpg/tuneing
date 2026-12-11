@@ -1,39 +1,142 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>튠잉 연습실</title>
 <script src="tuneing-analytics.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<style>:root{color-scheme:light dark;--bg:light-dark(#fff,#121417);--ink:light-dark(#15171b,#eceef1);--mute:light-dark(#5d6470,#9aa2ad);--band:light-dark(#2340c9,#1b2f8f);--line:light-dark(#d9dde3,#2c3138);--panel:light-dark(#f3f5f8,#1b1f24)}
-*{box-sizing:border-box}
-body{margin:0;font:17px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--band);color:#fff;padding:48px max(5vw,16px)}h1{margin:0;font-size:clamp(30px,5vw,44px)}header p{margin:8px 0 0;color:#dfe5ff;max-width:62ch}
-main{padding:12px max(5vw,16px) 32px;max-width:1000px}
-section{margin-top:28px}
-h2{font-size:22px;margin:0 0 4px}
-section>p{margin:0 0 14px;color:var(--mute);max-width:66ch;font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
-a.c{display:block;border:1px solid var(--line);border-radius:14px;padding:22px;color:inherit;text-decoration:none;min-height:44px}
-a.c b{font-size:22px;display:block}a.c span{color:var(--mute);font-size:15px}
-a.c:hover,a.c:focus-visible{border-color:var(--ink);outline:none}
-a.big{background:var(--panel)}
-.flow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:13px}
-.flow i{font-style:normal;border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:var(--bg)}
-p.n{font-size:14px;color:var(--mute);max-width:70ch;margin-top:32px}</style></head>
-<body><header><h1>튠잉 연습실</h1><p>크로매틱과 기본 테크닉으로 손을 만들고, 좋아하는 곡은 솔로 구간을 따서 연습하세요. 칠 때마다 무엇을 고칠지 바로 알려 줘요.</p></header>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tuneing-theme.css">
+<script src="tuneing-ui.js"></script>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font-size:16px;line-height:1.55}
+a{text-decoration:none}
+.app{display:flex;flex-wrap:wrap;min-height:100vh}
+nav{flex:1 1 220px;max-width:240px;padding:28px 18px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.logo{display:flex;align-items:center;gap:10px;padding:0 10px 26px;font-size:20px;font-weight:700;letter-spacing:-.02em}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;font-size:14px;color:var(--mute)}
+nav a:hover{color:var(--ink);background:var(--panel)}
+nav a.on{color:var(--ink);background:var(--panel2);font-weight:500}
+nav .grp{font-size:11px;color:var(--quiet);padding:14px 12px 4px;letter-spacing:.04em}
+nav .sp{flex-grow:1}
+nav .tip{padding:14px 12px;border:1px solid var(--line);border-radius:10px;font-size:12px;color:var(--mute);line-height:1.6}
+main{flex:999 1 560px;padding:40px clamp(18px,4vw,48px) 56px;display:flex;flex-direction:column;gap:32px;max-width:1200px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
+header p{margin:0 0 6px;font-size:13px;color:var(--mute)}
+h1{margin:0;font-size:clamp(26px,3vw,34px);font-weight:700;letter-spacing:-.02em}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--acc);color:#0B0C0E;font-size:15px;font-weight:700}
+.btn:hover{filter:brightness(1.08)}
+.row2{display:flex;flex-wrap:wrap;gap:20px}
+.pn{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px}
+.hero{flex:2 1 480px;display:flex;flex-wrap:wrap;gap:28px;align-items:center}
+.hero .l{flex:1 1 240px;display:flex;flex-direction:column;gap:10px}
+.chip{align-self:flex-start;font-size:12px;font-weight:500;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:3px 10px}
+.hero h2{margin:0;font-size:24px}
+.hero p{margin:0;font-size:14px;color:var(--mute);line-height:1.6}
+.hero .r{flex:1 1 260px;display:flex;flex-direction:column;gap:6px}
+.sm{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.big{font:700 44px/1 var(--num)}
+.fix{flex:1 1 260px;display:flex;flex-direction:column;gap:14px}
+.fix .h{font-size:13px;color:var(--mute)}
+.fix div{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.5}
+.fix i{width:8px;height:8px;margin-top:8px;border-radius:50%;flex-shrink:0}
+h3{margin:0 0 14px;font-size:18px}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.menu a{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:8px;min-height:160px}
+.menu a:hover{border-color:#3A3F46;background:var(--panel2)}
+.menu b{font-size:17px}.menu span{font-size:13px;color:var(--mute);line-height:1.6}
+.menu small{font-size:11px;color:var(--quiet);letter-spacing:.04em}
+.rec a{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) 64px;align-items:center;gap:12px;min-height:56px;padding:0 20px;border-radius:12px;background:var(--panel);font-size:14px;margin-bottom:8px}
+.rec a:hover{background:var(--panel2)}
+.rec .s{text-align:right;font:700 18px var(--num)}
+.rec .m{color:var(--mute)}
+.empty{color:var(--mute);font-size:14px;padding:18px 20px;border:1px dashed var(--line);border-radius:12px}
+.foot{font-size:13px;color:var(--quiet);max-width:80ch}
+@media(max-width:760px){nav{max-width:none;flex-basis:100%;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line);padding:14px}.logo{padding:0 10px;width:100%}nav .grp,nav .sp,nav .tip{display:none}.rec a{grid-template-columns:minmax(0,1fr) 56px}.rec .m{display:none}}
+</style></head>
+<body><div class="app">
+<nav aria-label="메뉴">
+ <div class="logo"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="none" stroke="#9D8CFF" stroke-width="2"/><path d="M8 18c2-6 4-6 6 0s4 6 6 0" fill="none" stroke="#9D8CFF" stroke-width="2" stroke-linecap="round"/></svg>튠잉</div>
+ <a class="on" href="index.html">홈</a>
+ <div class="grp">기타</div>
+ <a href="guitar.html">크로매틱</a>
+ <a href="tech.html">기본 테크닉</a>
+ <div class="grp">베이스</div>
+ <a href="bass.html">크로매틱</a>
+ <div class="grp">곡</div>
+ <a href="song.html">곡 연습</a>
+ <div class="sp"></div>
+ <div class="tip">악기는 오디오 인터페이스에 꽂고, 메트로놈은 이어폰으로 들어 주세요.</div>
+</nav>
 <main>
-<section aria-labelledby="hG">
- <h2 id="hG">기타</h2>
- <p>메트로놈에 맞춘 크로매틱으로 손가락 기본기를, 기본 테크닉으로 벤딩·슬라이드·비브라토·해머링·풀링을 연습해요.</p>
- <div class="grid"><a class="c" href="guitar.html"><b>크로매틱</b><span>박자 · 음정 · 뮤트 · 피킹 세기 · 버징 · 서스테인</span></a><a class="c" href="tech.html"><b>기본 테크닉</b><span>온음 벤딩 · 온음 슬라이드 · 비브라토 · 해머링·풀링</span></a></div>
-</section>
-<section aria-labelledby="hB">
- <h2 id="hB">베이스</h2>
- <p>메트로놈에 맞춘 크로매틱으로 손가락 기본기를 연습해요.</p>
- <div class="grid"><a class="c" href="bass.html"><b>크로매틱</b><span>박자 · 음정 · 뮤트 · 피킹 세기 · 버징 · 서스테인</span></a></div>
-</section>
-<section aria-labelledby="h2b">
- <h2 id="h2b">곡 연습 · 유튜브 링크로 솔로 따기</h2>
- <p>유튜브 링크(또는 음원 파일)를 넣고 솔로 구간만 고르면 타브를 만들어 주고, 그 구간을 느린 속도부터 따라 친 연주를 피드백해요.</p>
- <div class="grid"><a class="c big" href="song.html"><b>곡 연습 시작</b><span>기타 · 베이스</span><div class="flow"><i>① 링크 넣기</i><i>② 솔로 구간 고르기</i><i>③ 타브 만들기</i><i>④ 따라 치고 피드백</i></div></a></div>
-</section>
-<p class="n">곡 소리와 연주 녹음은 이 브라우저 안에서만 처리되고 어디에도 저장·전송되지 않아요. 녹음은 크롬에서 "입력 장치 연결"을 누르고 마이크 권한을 허용해 주세요.</p>
-</main></body></html>
+ <header>
+  <div><p id="today"></p><h1>오늘은 어제보다 정확하게.</h1></div>
+  <a class="btn" id="cta" href="guitar.html">연습 시작하기</a>
+ </header>
+
+ <section class="row2">
+  <div class="pn hero">
+   <div class="l">
+    <span class="chip" id="hChip">추천 연습</span>
+    <h2 id="hName">크로매틱 1-2-3-4</h2>
+    <p id="hMeta">메트로놈에 맞춰 녹음하면 박자 · 음정 · 뮤트 · 피킹 세기 · 버징 · 서스테인을 음마다 재 드려요.</p>
+   </div>
+   <div class="r">
+    <div class="sm"><span id="tLab">최근 점수</span><span id="tDelta"></span></div>
+    <svg id="spark" viewBox="0 0 280 90" style="width:100%;height:90px" role="img" aria-label="최근 점수 흐름"></svg>
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="big" id="tBest">-</span><span style="font-size:13px;color:var(--mute)" id="tBestL">최고 기록</span></div>
+   </div>
+  </div>
+  <div class="pn fix" id="fix">
+   <span class="h">지금 가장 먼저 고칠 것</span>
+  </div>
+ </section>
+
+ <section>
+  <h3>연습 메뉴</h3>
+  <div class="menu">
+   <a href="guitar.html"><small>기타</small><b>크로매틱</b><span>메트로놈에 맞춘 손가락 기본기. 칠 음이 3D 지판에서 실시간으로 켜져요.</span></a>
+   <a href="tech.html"><small>기타</small><b>기본 테크닉</b><span>온음 벤딩 · 온음 슬라이드 · 비브라토 · 해머링/풀링. 음정 곡선으로 확인해요.</span></a>
+   <a href="bass.html"><small>베이스</small><b>크로매틱</b><span>4현 손가락 기본기와 줄 넘김 뮤트를 음마다 재요.</span></a>
+   <a href="song.html"><small>곡</small><b>곡 연습</b><span>유튜브 링크나 음원에서 솔로 구간을 잘라 타브로. 느린 속도부터 따라 쳐요.</span></a>
+  </div>
+ </section>
+
+ <section class="rec">
+  <h3>최근 연습</h3>
+  <div id="recList"></div>
+ </section>
+
+ <p class="foot">연주 녹음과 곡 소리는 이 브라우저 안에서만 분석되고 어디에도 저장·전송되지 않아요. 연습 기록(점수)은 이 브라우저에만 남아요.</p>
+</main>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const D=new Date(),W='일월화수목금토';
+$('today').textContent=`${D.getMonth()+1}월 ${D.getDate()}일 ${W[D.getDay()]}요일`;
+const runs=(window.TUNE&&TUNE.runs())||[];
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const when=t=>{const d=new Date(t),n=new Date();const same=d.toDateString()===n.toDateString();const y=new Date(n-864e5).toDateString()===d.toDateString();const hm=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;return same?`오늘 ${hm}`:y?`어제 ${hm}`:`${d.getMonth()+1}월 ${d.getDate()}일`;};
+const fix=$('fix');
+if(!runs.length){
+ fix.insertAdjacentHTML('beforeend','<div><i style="background:var(--quiet)"></i><span>첫 녹음을 하면 여기에 고칠 점이 떠요</span></div>');
+ $('recList').innerHTML='<div class="empty">아직 기록이 없어요. 크로매틱부터 한 번 녹음해 보세요.</div>';
+ $('spark').innerHTML='<line x1="0" y1="45" x2="280" y2="45" stroke="#23272C" stroke-dasharray="4 4"/>';
+ $('tDelta').textContent='';$('tBestL').textContent='아직 기록 없음';
+ return;
+}
+const last=runs[runs.length-1];
+$('hChip').textContent='이어서 연습';$('hName').textContent=last.name;$('hMeta').textContent=`${last.meta?last.meta+' · ':''}지난번 ${last.score}점. 고칠 점을 하나씩 잡아 보세요.`;
+$('cta').href=last.page||'guitar.html';$('cta').textContent='이어서 연습하기';
+const same=runs.filter(r=>r.name===last.name).slice(-7);
+const pts=same.map(r=>r.score);const lo=Math.min(...pts)-8,hi=Math.max(...pts)+8;
+const X=i=>pts.length<2?140:6+i*(268/(pts.length-1)),Y=v=>84-(v-lo)/(hi-lo||1)*74;
+$('spark').innerHTML='<line x1="0" y1="22" x2="280" y2="22" stroke="#23272C"/><line x1="0" y1="56" x2="280" y2="56" stroke="#23272C"/>'+(pts.length>1?`<polyline points="${pts.map((v,i)=>X(i)+','+Y(v)).join(' ')}" fill="none" stroke="#9D8CFF" stroke-width="2.5" stroke-linejoin="round"/>`:'')+`<circle cx="${X(pts.length-1)}" cy="${Y(pts[pts.length-1])}" r="5" fill="#9D8CFF"/>`;
+$('tLab').textContent=`최근 ${pts.length}번 점수`;
+if(pts.length>1){const d=pts[pts.length-1]-pts[0];$('tDelta').textContent=(d>=0?'+':'')+d;$('tDelta').style.color=d>=0?'var(--ok)':'var(--late)';$('tDelta').style.fontFamily='var(--num)';}
+$('tBest').textContent=Math.max(...pts);
+const cols=['var(--late)','var(--early)','var(--quiet)'];
+(last.fixes&&last.fixes.length?last.fixes:['지난 연습에서 큰 문제가 없었어요. 속도를 5 BPM 올려 보세요']).forEach((t,i)=>fix.insertAdjacentHTML('beforeend',`<div><i style="background:${cols[i]||cols[2]}"></i><span>${esc(t)}</span></div>`));
+$('recList').innerHTML=runs.slice(-5).reverse().map(r=>`<a href="${esc(r.page||'guitar.html')}"><span style="font-weight:500">${esc(r.name)}</span><span class="m">${esc(r.meta||'')}</span><span class="m">${when(r.at)}</span><span class="s">${r.score}</span></a>`).join('');
+})();
+</script>
+</body></html>

@@ -1,0 +1,80 @@
+/* 튠잉 공통 테마 — 다크, 포인트 1색 (시안: 튠잉 MVP 화면 시안) */
+:root,:root[data-theme]{color-scheme:dark;
+--bg:#0B0C0E;--ink:#EDEEF0;--mute:#A3A8B0;--quiet:#6B7078;--line:#23272C;--panel:#131518;--panel2:#181B1F;--band:#0B0C0E;
+--acc:#9D8CFF;--ok:#3DDC84;--bad:#FF5A5F;--late:#FF9F43;--late2:#FF7A1A;--early:#4EA8FF;--early2:#2F6FE0;--hold:#6B7078;--sel:#262039;
+--num:"Space Grotesk","Pretendard Variable",Pretendard,system-ui,sans-serif}
+body{background:var(--bg);color:var(--ink);font-family:"Pretendard Variable",Pretendard,"IBM Plex Sans KR",system-ui,sans-serif;letter-spacing:-.005em}
+::selection{background:var(--acc);color:#0B0C0E}
+a{color:var(--ink)}
+
+/* 상단 바 */
+.top{background:transparent!important;color:var(--ink)!important;border-bottom:1px solid var(--line);padding-top:18px!important;padding-bottom:20px!important}
+.top .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center}
+.top .crumb{grid-row:1/3;margin:0}
+.top .crumb a{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;color:transparent;font-size:0;text-decoration:none;position:relative}
+.top .crumb a::before{content:"";width:9px;height:9px;border-left:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateX(2px) rotate(45deg)}
+.top .crumb a:hover{border-color:var(--mute)}
+.top h1{font-size:clamp(20px,2.2vw,24px)!important;font-weight:700;letter-spacing:-.02em;margin:0!important}
+.top p{color:var(--mute)!important;font-size:14px;margin:4px 0 0!important;max-width:80ch}
+.wrap{max-width:1280px}
+
+/* 컨트롤 */
+label.f{color:var(--mute);font-size:12px}
+select,button,input[type=number],input[type=text],input[type=url]{background:var(--panel)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:10px}
+select:hover,button:hover:not(:disabled){border-color:#3A3F46!important}
+button.pri{background:var(--acc)!important;color:#0B0C0E!important;border-color:var(--acc)!important;border-radius:999px;font-weight:700;padding:0 20px}
+button.rec{background:var(--bad)!important;color:#0B0C0E!important;border-color:var(--bad)!important;border-radius:999px;font-weight:700;padding:0 20px}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc)!important;outline-offset:2px}
+input[type=range]{accent-color:var(--acc)}
+.bar{gap:10px 12px}
+
+/* 패널 */
+.sheet,.take,.fig,.wave,.card,details{background:var(--panel);border:1px solid var(--line)!important;border-radius:16px}
+.sheet{padding:16px 18px}
+.card{padding:16px 18px}
+.card .v,#cScore,.num,.row .n,#lvlTxt,#liveTxt b{font-family:var(--num);font-variant-numeric:tabular-nums}
+#cScore{font-size:clamp(56px,8vw,88px)!important}
+.cards{gap:14px}
+details{padding:4px 20px 12px;margin-top:28px}
+.take{padding:4px 20px 20px}
+.wave{background:var(--bg)}
+h2{font-size:18px;letter-spacing:-.01em}
+.row,.coach li,.hist div{border-top-color:var(--line)}
+.coach li{padding:14px 0}
+.coach li b{font-size:16px;margin-bottom:2px}
+.status{color:var(--mute)}
+.warn{background:var(--sel);color:var(--ink)}
+
+/* 실시간 바늘 · 레벨 */
+.needle{background:#0B0C0E!important;border:1px solid var(--line);border-radius:999px!important;height:30px!important;opacity:1!important;overflow:visible}
+.needle::before{content:"";position:absolute;top:0;bottom:0;left:38%;width:24%;background:rgba(61,220,132,.16)}
+.needle::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;background:var(--ok)}
+.needle i{background:var(--ink)!important;top:3px!important;bottom:3px!important;border-radius:3px;z-index:1}
+.needle span{top:34px!important}
+#nlL{color:var(--early)}#nlR{color:var(--late)}
+.meter{background:#0B0C0E!important;border-radius:999px!important}
+.meter b{background:var(--ink)!important;border-radius:999px}
+.meter .zone{border:1px dashed var(--ok)!important;border-radius:6px;background:rgba(61,220,132,.1)!important}
+
+/* 3D 지판 */
+.fb3d{position:relative;height:280px;margin:0 0 16px;border-radius:20px;background:#0E1013;border:1px solid var(--line);overflow:hidden;perspective:1000px;perspective-origin:50% 0%}
+.fbcam{--tx:0px;position:absolute;left:0;top:58px;height:190px;width:100%;transform-style:preserve-3d;transform:translateX(var(--tx)) rotateX(46deg);transform-origin:50% 0}
+.fbb{position:absolute;left:0;top:0;height:100%;border-radius:6px;background:#1C1813;border-left:9px solid #E9E3D6;box-shadow:0 30px 50px rgba(0,0,0,.55)}
+.fbfret{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#8E8A82}
+.fbdot{position:absolute;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:#3A342B}
+.fbstr{position:absolute;left:-9px;right:0;margin-top:-1px;background:#CFCBC2;box-shadow:0 2px 2px rgba(0,0,0,.45)}
+.fbnum{position:absolute;bottom:-26px;transform:translateX(-50%);font:500 12px var(--num);color:var(--quiet)}
+.fbn{position:absolute;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:700 14px var(--num);transition:opacity .25s,transform .25s,background .2s;z-index:2}
+.fbn.off{opacity:0;transform:scale(.6)}
+.fbn.next{background:rgba(11,12,14,.8);border:2px solid var(--ink);color:var(--ink)}
+.fbn.cur{background:var(--acc);border:2px solid #fff;color:#0B0C0E;transform:scale(1.18);animation:fbpulse 1s ease-out infinite;z-index:3}
+.fbn.done{color:#0B0C0E;border:2px solid transparent}
+.fbn.past{opacity:.55}
+.fbn.done.next{opacity:1}
+@keyframes fbpulse{0%{box-shadow:0 0 0 0 rgba(157,140,255,.6)}100%{box-shadow:0 0 0 16px rgba(157,140,255,0)}}
+.fbring{position:absolute;width:32px;height:32px;border-radius:50%;border:2px solid var(--acc);opacity:0;pointer-events:none;z-index:4}
+.fbleg{position:absolute;left:20px;top:16px;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mute);z-index:5}
+.fbleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.fbleg .c-cur{background:var(--acc)}.fbleg .c-next{border:1.5px solid var(--ink);box-sizing:border-box}
+.fbinfo{position:absolute;right:20px;top:14px;font:500 13px var(--num);color:var(--ink);z-index:5}
+@media(max-width:700px){.fb3d{height:240px}.fbcam{top:64px;height:150px}.fbinfo{top:auto;bottom:10px}}
