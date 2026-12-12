@@ -245,9 +245,9 @@ function boxRaw(pos){pos=pos||+$('ppos').value||1;let seq=boxAt(pos,0);const mn=
 function cycleBoxes(){const c=[];for(const sh of[-12,0,12])for(let p=1;p<=5;p++){const b=boxAt(p,sh),mn=Math.min(...b.map(n=>n.fret));if(mn>=1)c.push({p,sh,mn,b});}
  c.sort((x,y)=>x.mn-y.mn);const st=c[0];const out=[];let p=st.p,sh=st.sh;for(let k=0;k<5;k++){out.push(boxAt(p,sh));p++;if(p>5){p=1;sh+=12;}}return out;}
 function isCycle(){return $('ppos').value==='c';}
-function cycleSeq(){const bx=cycleBoxes(),upw=[];bx.forEach((b,i)=>{const o=i%2?b.slice().reverse():b;upw.push(...o);});return upw;}
+function cycleSeq(ud){const bx=cycleBoxes(),out=[];bx.forEach(b=>{out.push(...b);if(ud)out.push(...b.slice(0,-1).reverse());});return out;}
 function posLabel(){if(isCycle()){const bx=cycleBoxes(),fs=bx.flat().map(n=>n.fret);return `한 사이클(${bx.map(b=>b[0].pos).join('→')}번 · ${Math.min(...fs)}~${Math.max(...fs)}프렛)`;}return $('ppos').value+'번 포지션';}
-function notes(){const c=cfg(),up=isCycle()?cycleSeq():boxRaw(),order=c.pat==='updown'?up.concat(up.slice(0,-1).reverse()):up;
+function notes(){const c=cfg(),up=isCycle()?cycleSeq(c.pat==='updown'):boxRaw(),order=isCycle()?up:(c.pat==='updown'?up.concat(up.slice(0,-1).reverse()):up);
  return order.map((n,k)=>({k,s:n.s,finger:n.finger,fret:n.fret,midi:n.midi,root:n.root,beat:k*c.sub,cross:k>0&&order[k-1].s!==n.s}));}
 const spb=()=>60/cfg().bpm;
 
